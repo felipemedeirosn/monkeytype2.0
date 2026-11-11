@@ -54,6 +54,6 @@ Antes: nenhum minigame selecionável. Depois: seletor e corrida de 200 palavras 
 
 ## Rastreabilidade
 
-- **Commits:** a adicionar após o commit da melhoria
-- **Pull request:** a adicionar após a abertura
+- **Commits:** [a9a57ad](https://github.com/felipemedeirosn/monkeytype2.0/commit/a9a57ad590b16edf2a6f031cb63a19bd3f425f06) — implementação, testes e documentação
+- **Pull request:** [#6](https://github.com/felipemedeirosn/monkeytype2.0/pull/6) — em rascunho até a checagem visual completa
 - **Arquivos/documentos relacionados:** [índice de melhorias](README.md), [glossário](../../GLOSSARY.md), [fluxo de trabalho](../VERSIONAMENTO.md)
