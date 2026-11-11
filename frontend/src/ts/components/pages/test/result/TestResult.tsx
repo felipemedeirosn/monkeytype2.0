@@ -30,6 +30,7 @@ import { adSlotClass, adSlotRef } from "../../../common/Advertisement";
 import { Button } from "../../../common/Button";
 import { Fa } from "../../../common/Fa";
 import { UserFlags } from "../../../common/UserFlags";
+import { RaceResult } from "../minigames/RaceResult";
 import { ResultButtons } from "./ResultButtons";
 import { ResultChart } from "./ResultChart";
 import { ResultMainStats } from "./ResultMainStats";
@@ -82,6 +83,7 @@ export function TestResult(): JSXElement {
       >
         {(test) => (
           <div id="resultScreenshotTarget">
+            <RaceResult wpm={test().result.wpm} />
             <Show when={!getGlarsesMode()}>
               <div class={cn("mb-4 grid gap-4 md:grid-cols-[auto_1fr]")}>
                 <ResultMainStats

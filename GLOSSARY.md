@@ -46,6 +46,12 @@ _Avoid_: mode (alone, for anything else: tape mode, blind mode and focus mode ar
 An optional modifier that changes how a test's words are generated, shown or typed. Several can be active at once.
 _Avoid_: modifier, challenge (a challenge is a separate, preset test)
 
+**Minigame**:
+An optional activity layered on a typing test. It may select test settings while active, but is not itself a test mode or a funbox.
+
+**Animal race**:
+A minigame that runs a 200-word test. Its track follows completed words; its animal follows live net WPM.
+
 **Finish**:
 The end of a test reached normally: the test mode's goal is met, or the typist ends a zen test.
 _Avoid_: complete, end (alone)

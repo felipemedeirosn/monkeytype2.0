@@ -15,6 +15,10 @@ import { areUnsortedArraysEqual } from "../../utils/arrays";
 import { AnimatedModal } from "../common/AnimatedModal";
 import { Button } from "../common/Button";
 import { Separator } from "../common/Separator";
+import {
+  activeMinigame,
+  leaveRaceForTestSetting,
+} from "../pages/test/minigames/state";
 
 const modes: Mode[] = ["time", "words", "quote", "zen", "custom"];
 const times = [15, 30, 60, 120];
@@ -56,7 +60,8 @@ const isPunctuationDisabled = () =>
 
 export function MobileTestConfigModal(): JSXElement {
   const handleModeClick = (mode: Mode) => {
-    if (mode === getConfig.mode) return;
+    if (mode === getConfig.mode && activeMinigame() === null) return;
+    leaveRaceForTestSetting();
     setConfig("mode", mode);
     void restartTest();
   };
@@ -74,6 +79,7 @@ export function MobileTestConfigModal(): JSXElement {
     if (words === "custom") {
       showModal("CustomWordAmount");
     } else {
+      leaveRaceForTestSetting();
       setConfig("words", words);
       void restartTest();
     }
@@ -145,7 +151,7 @@ export function MobileTestConfigModal(): JSXElement {
           {(mode) => (
             <MCButton
               text={mode}
-              active={getConfig.mode === mode}
+              active={activeMinigame() === null && getConfig.mode === mode}
               onClick={() => handleModeClick(mode)}
             />
           )}
@@ -174,7 +180,9 @@ export function MobileTestConfigModal(): JSXElement {
               {(words) => (
                 <MCButton
                   text={String(words)}
-                  active={getConfig.words === words}
+                  active={
+                    activeMinigame() === null && getConfig.words === words
+                  }
                   onClick={() => handleWordsClick(words)}
                 />
               )}

@@ -44,6 +44,8 @@ import { LiveStatsMini } from "./live-stats/LiveStatsMini";
 import { LiveStatsTextBottom } from "./live-stats/LiveStatsTextBottom";
 import { LiveStatsTextTop } from "./live-stats/LiveStatsTextTop";
 import { MemoryFunboxTimer } from "./MemoryFunboxTimer";
+import { Minigames } from "./minigames/Minigames";
+import { restoreTestSettings } from "./minigames/state";
 import { TestModesNotice } from "./modes-notice/TestModesNotice";
 import { Monkey } from "./Monkey";
 import { OutOfFocusWarning } from "./OutOfFocusWarning";
@@ -63,7 +65,10 @@ export function TestPage(): JSXElement {
   // the router ends the test as soon as a navigation away starts (see
   // createAppRouter). This also ends it when the page unmounts without one,
   // eg. the loading page covering it while user data downloads after sign in
-  onCleanup(leaveTestPage);
+  onCleanup(() => {
+    leaveTestPage();
+    restoreTestSettings();
+  });
 
   let typingTestRef: HTMLDivElement | undefined;
   let wordsWrapperRef: HTMLDivElement | undefined;
@@ -170,6 +175,7 @@ export function TestPage(): JSXElement {
   return (
     <>
       <div class="full-width">
+        <Minigames />
         <TestConfig />
       </div>
 

@@ -18,6 +18,7 @@ import { areUnsortedArraysEqual } from "../../../utils/arrays";
 import { cn } from "../../../utils/cn";
 import { Anime } from "../../common/anime";
 import { Button } from "../../common/Button";
+import { activeMinigame, leaveRaceForTestSetting } from "./minigames/state";
 
 const variables = cn(
   "[--card-gap:0.25em] [--font-size:0.5em] [--horizontal-padding:0.4em] [--vertical-padding:0.5rem]",
@@ -137,8 +138,9 @@ function Mode(): JSXElement {
               configMetadata.mode.optionsMetadata?.[modeOption]
                 ?.displayString ?? modeOption
             }
-            active={getConfig.mode === modeOption}
+            active={activeMinigame() === null && getConfig.mode === modeOption}
             onClick={() => {
+              leaveRaceForTestSetting();
               setConfig("mode", modeOption);
               void restartTest();
             }}
@@ -282,8 +284,9 @@ function Mode2Words(props: ComponentProps<"div">): JSXElement {
         {(count) => (
           <TCButton
             text={`${count}`}
-            active={getConfig.words === count}
+            active={activeMinigame() === null && getConfig.words === count}
             onClick={() => {
+              leaveRaceForTestSetting();
               setConfig("words", count);
               void restartTest();
             }}
