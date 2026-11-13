@@ -134,7 +134,7 @@
     ],
     "*.{ts,js,tsx}": [
       "oxlint --type-aware --type-check",
-      "vitest related --run --passWithNoTests"
+      "vitest related --run --passWithNoTests --maxWorkers=1"
     ]
   },
   "browserslist": [
