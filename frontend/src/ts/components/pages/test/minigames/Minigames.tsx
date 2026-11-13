@@ -10,6 +10,7 @@ import {
 } from "../../../../states/test";
 import { cn } from "../../../../utils/cn";
 import { Button } from "../../../common/Button";
+import { Fa } from "../../../common/Fa";
 import {
   getRaceAnimal,
   getRaceProgress,
@@ -87,6 +88,22 @@ export function Minigames() {
               setMenuOpen(false);
             }}
           />
+        </div>
+      </Show>
+
+      <Show when={isMenuOpen()}>
+        <div class="mx-auto mt-2 flex w-fit max-w-full flex-wrap items-center justify-center gap-3 rounded-(--roundness) bg-sub-alt px-4 py-2">
+          <span aria-hidden="true">
+            <Fa icon="fa-crosshairs" />
+          </span>
+          <div>
+            <div class="text-text">Typing Survival</div>
+            <div class="text-sub">
+              Defend the core by typing enemy words. Upgrade weapons and
+              survive.
+            </div>
+          </div>
+          <Button text="play" to="/survival" />
         </div>
       </Show>
 

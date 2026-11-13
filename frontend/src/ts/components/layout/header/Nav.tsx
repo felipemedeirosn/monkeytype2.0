@@ -106,6 +106,16 @@ export function Nav(): JSXElement {
       />
       <Button
         variant="text"
+        fa={{ icon: "fa-crosshairs", fixedWidth: true }}
+        text="survival"
+        to="/survival"
+        dataset={{ "data-nav-item": "survival" }}
+        class={cn("text-sm", {
+          "opacity-(--nav-focus-opacity)": isFocusMode(),
+        })}
+      />
+      <Button
+        variant="text"
         fa={{
           icon: "fa-info",
           fixedWidth: true,

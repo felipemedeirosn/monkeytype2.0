@@ -1,6 +1,7 @@
 // The route tree: every page with its guards and loaders
 
 import { noop, type QueryClient } from "@tanstack/solid-query";
+import { lazy } from "solid-js";
 import {
   createRootRouteWithContext,
   createRoute,
@@ -61,6 +62,7 @@ import { applyUrlActions } from "../url-actions/apply";
 export type PageName =
   | "loading"
   | "test"
+  | "survival"
   | "about"
   | "settings"
   | "account"
@@ -269,6 +271,18 @@ const about = createRoute({
   },
 });
 
+const survival = createRoute({
+  getParentRoute: () => userDataRoute,
+  path: "/survival",
+  staticData: { page: "survival" },
+  component: createRouterPage(
+    lazy(async () => ({
+      default: (await import("../components/pages/survival/SurvivalPage"))
+        .SurvivalPage,
+    })),
+  ),
+});
+
 const settings = createRoute({
   getParentRoute: () => userDataRoute,
   path: "/settings",
@@ -388,6 +402,7 @@ const friends = createRoute({
 export const routeTree = root.addChildren([
   userDataRoute.addChildren([
     test,
+    survival,
     leaderboards,
     about,
     settings,
