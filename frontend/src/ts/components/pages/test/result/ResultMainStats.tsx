@@ -24,6 +24,23 @@ export function ResultMainStats(props: Props): JSXElement {
 
   const speedText = (wpm: number): string =>
     wpm >= 1000 ? "Infinite" : format().typingSpeed(wpm);
+  const consistency = (): number | undefined => {
+    const value: unknown = props.result.consistency;
+    return typeof value === "number" && Number.isFinite(value)
+      ? value
+      : undefined;
+  };
+  const consistencyBalloon = (): string | undefined => {
+    if (consistency() === undefined) return "Consistency unavailable";
+    const value = props.result.keyConsistency;
+    return typeof value === "number" && Number.isFinite(value)
+      ? format().percentage(value, { showDecimalPlaces: true, suffix: " key" })
+      : undefined;
+  };
+  const consistencyText = (): string => {
+    const value = consistency();
+    return value === undefined ? "unavailable" : format().percentage(value);
+  };
 
   const accCounts = createMemo(() => getAccuracy(props.eventLog));
 
@@ -42,7 +59,7 @@ export function ResultMainStats(props: Props): JSXElement {
     <div
       class={cn(
         "grid items-center justify-center gap-2",
-        "sm:grid-cols-2 sm:justify-items-center",
+        "sm:grid-cols-3 sm:justify-items-center",
         "md:grid-cols-1 md:justify-items-start",
       )}
     >
@@ -70,6 +87,16 @@ export function ResultMainStats(props: Props): JSXElement {
           {props.result.acc === 100
             ? "100%"
             : format().accuracy(props.result.acc)}
+        </Balloon>
+      </div>
+      <div class="text-[2rem]" data-ui-element="resultStat">
+        <div class="leading-[0.5em] text-sub">consistency</div>
+        <Balloon
+          data-ui-element="resultStatValue"
+          class="text-[2em] text-main"
+          text={consistencyBalloon()}
+        >
+          {consistencyText()}
         </Balloon>
       </div>
     </div>

@@ -332,7 +332,7 @@ export function saveLocalResult(data: SaveLocalResultData): void {
     snapshot.typingStats.startedTests += data.result.restartCount + 1;
     snapshot.typingStats.completedTests += 1;
 
-    if (data.isPb) {
+    if (data.isPb && data.result.consistency !== undefined) {
       saveLocalPB(
         data.result.mode,
         data.result.mode2,

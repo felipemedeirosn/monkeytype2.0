@@ -32,6 +32,7 @@ import { Fa } from "../../../common/Fa";
 import { UserFlags } from "../../../common/UserFlags";
 import { ResultButtons } from "./ResultButtons";
 import { ResultChart } from "./ResultChart";
+import { ResultImprovementInsights } from "./ResultImprovementInsights";
 import { ResultMainStats } from "./ResultMainStats";
 import { ResultReplay } from "./ResultReplay";
 import { ResultSecondaryStats } from "./ResultSecondaryStats";
@@ -93,6 +94,10 @@ export function TestResult(): JSXElement {
                   eventLog={test().eventLog}
                 />
               </div>
+              <ResultImprovementInsights
+                result={test().result}
+                eventLog={test().eventLog}
+              />
               <ResultSecondaryStats result={test().result} />
               <ResultWordsHistory eventLog={test().eventLog} />
               <ResultReplay />

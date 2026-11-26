@@ -48,13 +48,11 @@ export function ResultSecondaryStats(props: Props): JSXElement {
   const format = () => getFormatting();
   const decimals = () => getConfig.alwaysShowDecimalPlaces;
 
-  const consistencyBalloon = (): string =>
-    decimals()
-      ? format().percentage(props.result.keyConsistency, {
-          showDecimalPlaces: true,
-          suffix: " key",
-        })
-      : `${props.result.consistency}% (${props.result.keyConsistency}% key)`;
+  const keyConsistencyBalloon = (): string =>
+    format().percentage(props.result.keyConsistency, {
+      showDecimalPlaces: true,
+      suffix: " key",
+    });
 
   const afkPercent = (): number =>
     roundTo2((props.result.afkDuration / props.result.testDuration) * 100 || 0);
@@ -127,13 +125,13 @@ export function ResultSecondaryStats(props: Props): JSXElement {
       </div>
 
       <div data-ui-element="resultStat">
-        <div class="text-sub">consistency</div>
+        <div class="text-sub">key consistency</div>
         <Balloon
           data-ui-element="resultStatValue"
           class={cn("text-[2em] leading-[1em] text-main", mobileBalloonClass)}
-          text={consistencyBalloon()}
+          text={keyConsistencyBalloon()}
         >
-          {format().percentage(props.result.consistency)}
+          {format().percentage(props.result.keyConsistency)}
         </Balloon>
       </div>
       <div data-ui-element="resultStat">
