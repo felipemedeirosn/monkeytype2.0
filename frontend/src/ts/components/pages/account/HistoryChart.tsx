@@ -34,6 +34,9 @@ export function HistoryChart(props: {
     props.results.map((it) => props.typingSpeedUnit.fromWpm(it.wpm)),
   );
   const acc = createMemo(() => props.results.map((it) => it.acc));
+  const consistency = createMemo(() =>
+    props.results.map((it) => it.consistency ?? null),
+  );
 
   const toggleAccountChart = (pos: number): (() => void) => {
     return () => {
@@ -99,6 +102,16 @@ export function HistoryChart(props: {
         hidden: !isAcc,
         pointBackgroundColor: accColors[colorIndex(isAvg10, isAvg100)],
         order: 3,
+      },
+      consistency: {
+        yAxisID: "acc",
+        fill: false,
+        pointStyle: "rectRot",
+        borderWidth: 0,
+        pointRadius: 3.5,
+        hidden: false,
+        pointBackgroundColor: getTheme().text,
+        order: 2,
       },
       accAvg10: {
         yAxisID: "acc",
@@ -168,6 +181,10 @@ export function HistoryChart(props: {
               {
                 data: movingAverage(acc(), 100),
                 ...datasetOptions().accAvg100,
+              },
+              {
+                data: consistency(),
+                ...datasetOptions().consistency,
               },
             ],
           }}
@@ -268,7 +285,13 @@ export function HistoryChart(props: {
                     const result = props.results[tooltipItem.dataIndex];
                     if (result === undefined) return "unknown";
 
-                    if (tooltipItem.datasetIndex !== 0) {
+                    if (tooltipItem.datasetIndex === 7) {
+                      return result.consistency === undefined
+                        ? "consistency: unavailable"
+                        : `consistency: ${formatAccuracy(result.consistency)}`;
+                    }
+
+                    if (tooltipItem.datasetIndex === 2) {
                       return `error rate: ${formatAccuracy(100 - result.acc)}\nacc: ${formatAccuracy(result.acc)}`;
                     }
 

@@ -103,6 +103,7 @@ const ResultBaseSchema = z.object({
 });
 
 export const ResultSchema = ResultBaseSchema.extend({
+  consistency: PercentageSchema.optional(),
   _id: IdSchema,
   keySpacingStats: KeyStatsSchema.optional(),
   keyDurationStats: KeyStatsSchema.optional(),
