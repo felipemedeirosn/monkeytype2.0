@@ -167,19 +167,21 @@ export function HistoryChart(props: {
                 ...datasetOptions().acc,
               },
               {
-                data: movingAverage(wpm(), 10),
+                data: props.results.length >= 2 ? movingAverage(wpm(), 10) : [],
                 ...datasetOptions().wpmAvg10,
               },
               {
-                data: movingAverage(acc(), 10),
+                data: props.results.length >= 2 ? movingAverage(acc(), 10) : [],
                 ...datasetOptions().accAvg10,
               },
               {
-                data: movingAverage(wpm(), 100),
+                data:
+                  props.results.length >= 2 ? movingAverage(wpm(), 100) : [],
                 ...datasetOptions().wpmAvg100,
               },
               {
-                data: movingAverage(acc(), 100),
+                data:
+                  props.results.length >= 2 ? movingAverage(acc(), 100) : [],
                 ...datasetOptions().accAvg100,
               },
               {
@@ -378,17 +380,25 @@ function Trend(props: { results: SnapshotResult<Mode>[] }): JSXElement {
   const format = getFormatting;
 
   const trend = createMemo(() => {
+    if (props.results.length < 2) return undefined;
+
     const line = findLineByLeastSquares(
       props.results.map((it) => it.wpm).reverse(),
     );
-    if (line === null) return undefined;
+    if (line === null || !line.flat().every(Number.isFinite)) {
+      return undefined;
+    }
 
     const totalSecondsFiltered = props.results
       .map((it) => it.timeTyping)
       .reduce((acc, it) => acc + it, 0);
+    if (!Number.isFinite(totalSecondsFiltered) || totalSecondsFiltered <= 0) {
+      return undefined;
+    }
 
     const wpmChange = line[1][1] - line[0][1];
     const wpmChangePerHour = wpmChange * (3600 / totalSecondsFiltered);
+    if (!Number.isFinite(wpmChangePerHour)) return undefined;
     const plus = wpmChangePerHour > 0 ? "+" : "";
 
     return `Speed change per hour spent typing: ${plus}${format().typingSpeed(wpmChangePerHour, { showDecimalPlaces: true })} ${format().typingSpeedUnit}`;
