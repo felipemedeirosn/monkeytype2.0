@@ -176,6 +176,7 @@ export type Game = {
   nextXp: number;
   target: number | null;
   input: string;
+  matchedLength: number;
   combo: Combo;
   stats: Stats;
   weapon: WeaponId;

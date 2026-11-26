@@ -63,6 +63,7 @@ export function createGame(
     nextXp: BALANCE.initialXp,
     target: null,
     input: "",
+    matchedLength: 0,
     combo: createCombo(),
     stats: {
       correct: 0,
@@ -103,6 +104,7 @@ export function createGame(
 export function cancelWord(game: Game): void {
   game.target = null;
   game.input = "";
+  game.matchedLength = 0;
   game.combo.wordError = false;
 }
 export function pauseGame(game: Game): void {
@@ -132,12 +134,45 @@ export function collectLoot(game: Game, loot: Loot): void {
   if (loot.kind === "chest") openRewards(game, "chest");
   feedback(game, loot, "collect", loot.kind);
 }
+function matchingTargets(game: Game, prefix: string): (Enemy | Loot)[] {
+  return [...game.enemies, ...game.loot].filter((entity) =>
+    entity.word.startsWith(prefix),
+  );
+}
+function completeWord(game: Game, target: Enemy | Loot): void {
+  const word = target.word;
+  game.stats.words++;
+  if (!game.combo.wordError) game.stats.perfectWords++;
+  comboWord(game.combo, game.time);
+  cancelWord(game);
+  if ("hp" in target) {
+    fireWeapon(game, target, word);
+    if (target.hp > 0) target.word = nextWord(game) || word;
+  } else {
+    collectLoot(game, target);
+  }
+}
 export function typeCharacter(game: Game, character: string): void {
   if (game.phase !== "playing") return;
+  if (character === "Enter") {
+    const target = [...game.enemies, ...game.loot].find(
+      (entity) => entity.id === game.target && entity.word === game.input,
+    );
+    if (target !== undefined && game.input.length === game.matchedLength) {
+      completeWord(game, target);
+    }
+    return;
+  }
   if (character === "Backspace") {
     game.stats.keys++;
     game.input = game.input.slice(0, -1);
-    if (game.input === "") game.target = null;
+    game.matchedLength = Math.min(game.matchedLength, game.input.length);
+    const prefix = game.input.slice(0, game.matchedLength);
+    game.target =
+      prefix === ""
+        ? null
+        : (selectTarget(matchingTargets(game, prefix), prefix, game.target)
+            ?.id ?? null);
     return;
   }
   const char = normalizeWord(character);
@@ -150,35 +185,24 @@ export function typeCharacter(game: Game, character: string): void {
     return;
   }
   game.stats.keys++;
-  const entities: (Enemy | Loot)[] = [...game.enemies, ...game.loot];
-  let target = entities.find((entity) => entity.id === game.target);
-  if (target === undefined) {
-    target = selectTarget(entities, char);
-    game.target = target?.id ?? null;
-    game.input = "";
-  }
   const candidate = game.input + char;
-  const correct = target?.word.startsWith(candidate) === true;
-  if (correct) {
-    game.stats.correct++;
-  } else {
+  const matches =
+    game.input.length === game.matchedLength
+      ? matchingTargets(game, candidate)
+      : [];
+  const target = selectTarget(matches, candidate, game.target);
+  game.input = candidate.slice(0, 64);
+  if (target === undefined) {
     game.stats.incorrect++;
     comboError(game.combo);
+    return;
   }
-  // Keep incorrect input visible and require correction; never fire through an error.
-  game.input = candidate.slice(0, 64);
-  if (target === undefined || candidate !== target.word) return;
-  const word = target.word;
-  game.stats.words++;
-  if (!game.combo.wordError) game.stats.perfectWords++;
-  comboWord(game.combo, game.time);
-  game.target = null;
-  game.input = "";
-  if ("kind" in target && "hp" in target) {
-    fireWeapon(game, target, word);
-    if (target.hp > 0) target.word = nextWord(game) || word;
-  } else {
-    collectLoot(game, target);
+  game.stats.correct++;
+  game.matchedLength = candidate.length;
+  game.target = target.id;
+  // An exact match can also be the beginning of a longer word. Enter accepts it.
+  if (matches.length === 1 && candidate === target.word) {
+    completeWord(game, target);
   }
 }
 function updateEnemies(game: Game, dt: number): void {
@@ -280,14 +304,6 @@ export function stepGame(game: Game, elapsed: number): void {
     game.feedback = game.feedback.filter(
       (effect) => game.time - effect.born < 0.8,
     );
-    if (
-      game.target !== null &&
-      ![...game.enemies, ...game.loot].some(
-        (entity) => entity.id === game.target,
-      )
-    ) {
-      cancelWord(game);
-    }
     checkLevel(game);
     if (game.time - game.lastSample >= 5) {
       const metrics = typingMetrics(game.stats, game.time);
@@ -304,6 +320,15 @@ export function stepGame(game: Game, elapsed: number): void {
       }
       game.lastSample = game.time;
     }
+  }
+  if (
+    game.target !== null &&
+    ![...game.enemies, ...game.loot].some((entity) => entity.id === game.target)
+  ) {
+    const prefix = game.input.slice(0, game.matchedLength);
+    const target = selectTarget(matchingTargets(game, prefix), prefix, null);
+    if (target === undefined) cancelWord(game);
+    else game.target = target.id;
   }
 }
 export function scoreGame(game: Game): number {

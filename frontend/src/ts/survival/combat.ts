@@ -82,11 +82,6 @@ export function dealDamage(
     game.stats.weaponKills[source] = (game.stats.weaponKills[source] ?? 0) + 1;
     game.enemies = game.enemies.filter((other) => other.id !== enemy.id);
     feedback(game, enemy, "kill", `+${enemy.xp} xp`);
-    if (game.target === enemy.id) {
-      game.target = null;
-      game.input = "";
-      game.combo.wordError = false;
-    }
     if (enemy.kind === "splitter") {
       spawnEnemy(game, "mini", { x: enemy.x - 16, y: enemy.y });
       spawnEnemy(game, "mini", { x: enemy.x + 16, y: enemy.y });

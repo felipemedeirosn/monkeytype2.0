@@ -4,7 +4,10 @@ Este arquivo registra somente as entregas deste projeto. As versões anteriores 
 
 ## Não lançado
 
-As próximas melhorias serão registradas aqui quando forem integradas à `main`.
+- Adicionada a corrida de animais ao menu de minigames do teste de digitação.
+- Adicionado o Typing Survival, disponível em `/survival`.
+- Adicionados sons de tiros, impactos, explosões, eliminações, dano ao núcleo e coleta ao Typing Survival. A opção **Efeitos sonoros** fica no menu do modo.
+- Corrigida a mira entre palavras com prefixo em comum, como `abajur` e `abacaxi`. Quando uma palavra inteira também inicia outra, Enter confirma a curta. [Guia do Typing Survival](docs/typing-survival.md).
 
 ## mt2-v0.0.0 — 2026-11-04
 

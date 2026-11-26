@@ -27,12 +27,15 @@ export function distance(a: Point, b: Point = { x: 0, y: 0 }): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 export function selectTarget<T extends Point & { id: number; word: string }>(
-  targets: T[],
+  matches: T[],
   prefix: string,
+  preferredId: number | null,
 ): T | undefined {
-  return targets
-    .filter((target) => target.word.startsWith(normalizeWord(prefix)))
-    .sort((a, b) => distance(a) - distance(b) || a.id - b.id)[0];
+  return (
+    matches.find((target) => target.word === prefix) ??
+    matches.find((target) => target.id === preferredId) ??
+    matches.sort((a, b) => distance(a) - distance(b) || a.id - b.id)[0]
+  );
 }
 export function prepareWords(
   words: string[],

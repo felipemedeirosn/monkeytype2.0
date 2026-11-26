@@ -26,9 +26,9 @@ export function bindSurvivalInput(
       else pauseGame(game);
       changed();
     }
-    if (event.key === "Backspace") {
+    if (event.key === "Backspace" || event.key === "Enter") {
       event.preventDefault();
-      typeCharacter(game, "Backspace");
+      typeCharacter(game, event.key);
       changed();
     }
   };

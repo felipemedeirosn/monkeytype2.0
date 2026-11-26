@@ -7,6 +7,7 @@ import type {
   WeaponId,
 } from "../../../survival/types";
 
+import { createSurvivalAudio } from "../../../survival/audio";
 import {
   AUXILIARIES,
   BALANCE,
@@ -69,8 +70,7 @@ export function SurvivalPage() {
   let root: HTMLDivElement | undefined;
   let frame = 0;
   let disposed = false;
-  let audio: AudioContext | undefined;
-  let lastSound = -1;
+  const audio = createSurvivalAudio();
   const persist = (): void => {
     try {
       if (!saveProfile(localStorage, profile())) {
@@ -112,6 +112,7 @@ export function SurvivalPage() {
       ) {
         throw new Error("Revise os comprimentos e os pesos das palavras.");
       }
+      if (config.sound) audio.unlock();
       const language = await getLanguage(
         config.vocabulary === "expanded"
           ? `${config.language}_1k`
@@ -122,13 +123,8 @@ export function SurvivalPage() {
       profile().settings = config;
       persist();
       setReward(0);
-      lastSound = -1;
       refresh();
       focus();
-      if (config.sound) {
-        audio ??= new AudioContext();
-        await audio.resume();
-      }
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -140,7 +136,10 @@ export function SurvivalPage() {
     }
   };
   const resume = (): void => {
-    if (game !== undefined) resumeGame(game);
+    if (game !== undefined) {
+      resumeGame(game);
+      if (game.settings.sound) audio.unlock();
+    }
     refresh();
     focus();
   };
@@ -236,32 +235,7 @@ export function SurvivalPage() {
           setReward(settleGame(profile(), game));
           persist();
         }
-        if (
-          audio !== undefined &&
-          game.settings.sound &&
-          game.phase === "playing"
-        ) {
-          const effect = game.feedback.findLast(
-            (item) =>
-              (item.kind === "shot" || item.kind === "kill") &&
-              item.born > lastSound,
-          );
-          if (effect !== undefined) {
-            lastSound = effect.born;
-            const oscillator = audio.createOscillator();
-            const gain = audio.createGain();
-            oscillator.connect(gain);
-            gain.connect(audio.destination);
-            oscillator.frequency.value = effect.kind === "kill" ? 660 : 220;
-            gain.gain.setValueAtTime(0.025, audio.currentTime);
-            gain.gain.exponentialRampToValueAtTime(
-              0.001,
-              audio.currentTime + 0.08,
-            );
-            oscillator.start();
-            oscillator.stop(audio.currentTime + 0.08);
-          }
-        }
+        if (game.settings.sound) audio.play(game.feedback);
       }
       previous = now;
       if (now - lastUi > 100) {
@@ -289,7 +263,7 @@ export function SurvivalPage() {
       settleGame(profile(), game);
       persist();
     }
-    if (audio !== undefined) void audio.close();
+    audio.close();
   });
   return (
     <div
@@ -325,9 +299,9 @@ export function SurvivalPage() {
           <div class="flex flex-col gap-4">
             <h2 class="text-xl">Cada palavra é uma decisão.</h2>
             <p class="text-sm text-sub">
-              Proteja o núcleo. Digite a palavra de um inimigo para travar a
-              mira e completá-la para disparar. Tanques exigem mais ataques;
-              atiradores e guardiões pedem prioridade.
+              Proteja o núcleo. Complete a palavra de um inimigo para disparar.
+              Tanques exigem mais ataques; atiradores e guardiões pedem
+              prioridade.
             </p>
             <div class="grid grid-cols-2 gap-3 text-sm">
               <label class="flex flex-col gap-1">
@@ -520,7 +494,7 @@ export function SurvivalPage() {
                     change("sound", event.currentTarget.checked)
                   }
                 />
-                Som
+                Efeitos sonoros
               </label>
             </div>
             <div class="flex gap-3">
@@ -874,7 +848,9 @@ export function SurvivalPage() {
             {(char, index) => (
               <span
                 class={
-                  target()?.word[index()] === char ? "text-main" : "text-error"
+                  index() < (view()?.matchedLength ?? 0)
+                    ? "text-main"
+                    : "text-error"
                 }
               >
                 {char}
@@ -882,7 +858,9 @@ export function SurvivalPage() {
             )}
           </For>
           <span class="text-sub">
-            {targetLabel().slice(view()?.input.length ?? 0) || "_"}
+            {target()?.word === view()?.input && target() !== undefined
+              ? " · Enter para confirmar"
+              : targetLabel().slice(view()?.input.length ?? 0) || "_"}
           </span>
         </div>
         <input
@@ -898,8 +876,7 @@ export function SurvivalPage() {
           disabled={phase() !== "playing"}
         />
         <p class="mt-2 text-xs text-sub">
-          Backspace corrige · Esc cancela; sem palavra, pausa · Ao trocar de
-          alvo, o progresso anterior é descartado.
+          Backspace corrige · Esc cancela; com o campo vazio, pausa.
         </p>
       </div>
       <Show when={ended()}>

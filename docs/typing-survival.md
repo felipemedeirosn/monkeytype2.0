@@ -19,7 +19,7 @@ Se faltar `node_modules`, instale as dependências seguindo o setup do repositó
 
 Selecione sobrevivência (chefe aos 10 minutos), infinito ou treinamento sem morte. Configure dificuldade, português brasileiro/inglês, vocabulário comum/1k, comprimentos e pesos de palavras curtas/médias/longas. Inicie e digite no campo abaixo da arena. Backspace corrige; Esc cancela a palavra e, sem seleção, pausa. Mudar o foco ou a aba pausa a simulação. Retome pelo botão. Reiniciar não recarrega a página.
 
-O primeiro caractere escolhe um alvo compatível pelo prefixo, distância ao núcleo e ID estável. A seleção permanece travada, mesmo se outro inimigo se aproximar. Erros ficam no prefixo e precisam de correção; espaços, números e pontuação também contam como erros. IME confirma apenas a composição final, normalizada em NFC. Colar/arrastar texto não dispara. Morte ou expiração do alvo libera a seleção.
+As palavras compatíveis ficam destacadas enquanto você digita. Se uma palavra inteira também for o início de outra, como `casa` e `casal`, pressione Enter para confirmar a curta ou continue digitando a longa. Erros precisam de correção. Espaços, números e pontuação contam como erros. IME confirma apenas a composição final, normalizada em NFC. Colar/arrastar texto não dispara. Se o alvo sair da arena, o prefixo é preservado enquanto houver outro alvo compatível.
 
 Palavras não eliminam inimigos diretamente. A rajada inicial causa 40 de dano total, distribuído em três projéteis; o drone básico tem 80 de vida na dificuldade normal. Palavras concluídas liberam uma nova palavra no inimigo enquanto o ataque viaja. Projéteis perseguem outro inimigo quando seu alvo morre. Escudos, resistência cinética dos tanques e proteção dos guardiões importam.
 
@@ -34,7 +34,7 @@ Palavras não eliminam inimigos diretamente. A rajada inicial causa 40 de dano t
 - Vida, escudo, congelamento, dano dobrado com inimigos 20% mais rápidos, reroll e baú. Itens expiram; baús oferecem melhorias passivas. Todas as escolhas pausam a simulação.
 - Chefe Arquivista: rajadas de mísseis, reforços na segunda fase e investidas na terceira. A vitória exige derrotá-lo; o cronômetro não encerra a luta.
 - Créditos compram armas iniciais, vida, dano, rerolls e o modificador Sobrecarga (+20% de cadência, −25% de vida máxima). Treinamento não concede moeda nem recordes.
-- HUD, resultados, curva de WPM, efeitos geométricos originais e som sintetizado opcional. Redução de movimento desativa efeitos decorativos.
+- HUD, resultados, curva de WPM e efeitos geométricos originais. Tiros, impactos, explosões, eliminações, dano ao núcleo e coleta têm sons próprios. Desative em **Efeitos sonoros** no menu. Redução de movimento desativa efeitos decorativos.
 
 ## Arquitetura e arquivos
 
@@ -49,6 +49,7 @@ Palavras não eliminam inimigos diretamente. A rajada inicial causa 40 de dano t
 | `progression.ts` | Elegibilidade, sorteio ponderado, evolução, escolha e reroll |
 | `input.ts` | Eventos nativos, IME, correções, foco e limpeza de listeners |
 | `renderer.ts` | Arena Canvas 2D, rótulos, efeitos, cores do tema |
+| `audio.ts` | Efeitos sonoros sintetizados a partir dos eventos da partida |
 | `persistence.ts` | Validação Zod, armazenamento local, arsenal e fechamento idempotente |
 
 `frontend/src/ts/components/pages/survival/SurvivalPage.tsx` integra menus Solid, HUD, arsenal, resultados e ciclo de vida. A rota é carregada sob demanda; entidades não são componentes DOM. A simulação roda em subpassos de até 1/60 s, com recuperação máxima de 100 ms por frame. O HUD atualiza a 10 Hz; a entrada atualiza imediatamente. Canvas usa mundo de 1000×600, redimensionamento e DPR limitado a 2.

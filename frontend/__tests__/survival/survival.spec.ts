@@ -147,21 +147,23 @@ function type(current: Game, text: string): void {
 }
 
 describe("survival targeting and statistics", () => {
-  it("selects prefix, then distance, then stable id", () => {
+  it("prefers an exact match, then the current target, then distance and stable id", () => {
     const targets = [
       { id: 3, word: "casa", x: 100, y: 0 },
       { id: 2, word: "casal", x: 60, y: 0 },
       { id: 1, word: "cama", x: -60, y: 0 },
     ];
-    expect(selectTarget(targets, "ca")?.id).toBe(1);
-    expect(selectTarget(targets, "cas")?.id).toBe(2);
-    expect(selectTarget(targets, "casa")?.id).toBe(2);
-    expect(selectTarget(targets, "z")).toBeUndefined();
+    expect(selectTarget(targets, "ca", null)?.id).toBe(1);
+    expect(selectTarget(targets, "ca", 3)?.id).toBe(3);
+    expect(selectTarget(targets, "casa", 2)?.id).toBe(3);
+    expect(
+      selectTarget<(typeof targets)[number]>([], "z", null),
+    ).toBeUndefined();
   });
   it("locks a target even if another compatible enemy moves closer", () => {
     const current = game();
     const first = enemy(current);
-    const second = enemy(current, "drone", 200, "casal");
+    const second = enemy(current, "drone", 200, "casco");
     type(current, "c");
     second.x = 40;
     type(current, "as");
@@ -171,6 +173,62 @@ describe("survival targeting and statistics", () => {
     expect(current.projectiles).toHaveLength(3);
     expect(first.hp).toBe(80);
     expect(first.word).not.toBe("casa");
+  });
+  it.each(["abajur", "abacaxi"])(
+    "fires at %s even when the other word with the same prefix is closer",
+    (word) => {
+      const current = game();
+      const other = word === "abajur" ? "abacaxi" : "abajur";
+      const closer = enemy(current, "drone", 100, other);
+      const target = enemy(current, "drone", 200, word);
+      type(current, "aba");
+      expect(current.target).toBe(closer.id);
+      type(current, word.slice(3));
+      expect(current.projectiles.map((shot) => shot.target)).toEqual(
+        Array.from({ length: 3 }, () => target.id),
+      );
+      expect(current.stats.incorrect).toBe(0);
+      expect(current.stats.perfectWords).toBe(1);
+    },
+  );
+  it("can change branches after backspacing to the shared prefix", () => {
+    const current = game();
+    const shorter = enemy(current, "drone", 100, "abajur");
+    const longer = enemy(current, "drone", 200, "abacaxi");
+    type(current, "abaj");
+    expect(current.target).toBe(shorter.id);
+    typeCharacter(current, "Backspace");
+    type(current, "caxi");
+    expect(current.projectiles[0]?.target).toBe(longer.id);
+    expect(current.stats.incorrect).toBe(0);
+  });
+  it.each(["casa", "casal"])(
+    "can complete %s when both words exist",
+    (word) => {
+      const current = game();
+      const shorter = enemy(current, "drone", 200, "casa");
+      const longer = enemy(current, "drone", 100, "casal");
+      type(current, "casa");
+      expect(current.projectiles).toHaveLength(0);
+      typeCharacter(current, word === "casa" ? "Enter" : "l");
+      expect(current.projectiles[0]?.target).toBe(
+        word === "casa" ? shorter.id : longer.id,
+      );
+      expect(current.stats.correct).toBe(word.length);
+      expect(current.stats.perfectWords).toBe(1);
+    },
+  );
+  it("preserves the prefix when a compatible target survives", () => {
+    const current = game();
+    const closer = enemy(current, "drone", 100, "abacaxi");
+    const target = enemy(current, "drone", 200, "abajur");
+    type(current, "aba");
+    dealDamage(current, closer, closer.hp, "kinetic", "burst");
+    advance(current, 1 / 60);
+    expect(current.target).toBe(target.id);
+    expect(current.input).toBe("aba");
+    type(current, "jur");
+    expect(current.stats.perfectWords).toBe(1);
   });
   it("rejects shots through typos and requires backspace", () => {
     const current = game();

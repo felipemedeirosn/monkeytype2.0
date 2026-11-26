@@ -72,7 +72,7 @@ for (const scenario of scenarios) {
         healing ??
         [...game.enemies].sort((a, b) => distance(a) - distance(b))[0];
       if (target !== undefined) {
-        typeCharacter(game, target.word[game.input.length] ?? "Backspace");
+        typeCharacter(game, target.word[game.input.length] ?? "Enter");
       }
       nextKey = game.time + 12 / scenario.wpm;
     }

@@ -131,4 +131,27 @@ describe("survival keyboard integration", () => {
     expect(game.phase).toBe("paused");
     cleanup();
   });
+  it("uses Enter to confirm a complete word that is also a prefix", () => {
+    const game = createGame(words);
+    const shorter = spawnEnemy(game, "drone");
+    const longer = spawnEnemy(game, "drone");
+    if (shorter === undefined || longer === undefined) {
+      throw new Error("missing targets");
+    }
+    shorter.word = "casa";
+    longer.word = "casal";
+    const input = document.createElement("input");
+    const cleanup = bindSurvivalInput(input, () => game, vi.fn());
+    input.value = "casa";
+    input.dispatchEvent(new InputEvent("input", { inputType: "insertText" }));
+    expect(game.projectiles).toHaveLength(0);
+    const enter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      cancelable: true,
+    });
+    input.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+    expect(game.projectiles[0]?.target).toBe(shorter.id);
+    cleanup();
+  });
 });

@@ -32,7 +32,7 @@ export const DEFAULT_SETTINGS: Settings = {
   weapon: "burst",
   modifier: "standard",
   effects: true,
-  sound: false,
+  sound: true,
 };
 export const DIFFICULTY = {
   easy: { health: 0.8, speed: 0.65, spawn: 1.5, budget: 0.7 },

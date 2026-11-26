@@ -308,9 +308,11 @@ export function drawArena(
     (a, b) =>
       Number(b.id === game.target) - Number(a.id === game.target) || a.y - b.y,
   );
+  const prefix = game.input.slice(0, game.matchedLength);
   for (const target of targets) {
     const selected = target.id === game.target;
-    ctx.font = `${selected ? "bold " : ""}${fontSize}px monospace`;
+    const compatible = prefix !== "" && target.word.startsWith(prefix);
+    ctx.font = `${selected || compatible ? "bold " : ""}${fontSize}px monospace`;
     const textWidth = ctx.measureText(target.word).width + 12;
     const x = Math.max(
       -490 + textWidth / 2,
@@ -344,8 +346,9 @@ export function drawArena(
     ctx.textAlign = "left";
     let cursor = x - (textWidth - 12) / 2;
     for (let index = 0; index < target.word.length; index++) {
-      const typed = selected && index < game.input.length;
-      const wrong = typed && target.word[index] !== game.input[index];
+      const typed = compatible && index < prefix.length;
+      const wrong =
+        selected && index >= prefix.length && index < game.input.length;
       ctx.fillStyle = wrong
         ? palette.error
         : typed
