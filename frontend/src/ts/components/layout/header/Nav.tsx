@@ -31,14 +31,23 @@ import { User } from "../../common/User";
 import { AccountMenu } from "./AccountMenu";
 import { AccountXpBar } from "./AccountXpBar";
 
+type NavItem =
+  | "test"
+  | "leaderboards"
+  | "about"
+  | "settings"
+  | "login"
+  | "account";
+
 export function Nav(): JSXElement {
   const [getAccountMenuOpen, setAccountMenuOpen] = createSignal(false);
-  const isCoarse = () => window.matchMedia("(pointer: coarse)").matches;
+  const isCoarse = (): boolean =>
+    window.matchMedia("(pointer: coarse)").matches;
   const [accountMenuRef, accountMenuEl] = useRefWithUtils<HTMLDivElement>();
 
   const pendingConnections = usePendingConnectionsQuery();
 
-  const handleClickOutside = (e: MouseEvent) => {
+  const handleClickOutside = (e: MouseEvent): void => {
     const el = accountMenuEl();
     if (getAccountMenuOpen() && el && !el.native.contains(e.target as Node)) {
       setAccountMenuOpen(false);
@@ -47,10 +56,33 @@ export function Nav(): JSXElement {
   document.addEventListener("click", handleClickOutside);
   onCleanup(() => document.removeEventListener("click", handleClickOutside));
 
-  const buttonClass = () =>
-    cn("aspect-square", {
+  const isNavItemActive = (item: NavItem): boolean => {
+    const page = getRoutePage();
+    if (item === "account") {
+      return [
+        "account",
+        "accountSettings",
+        "friends",
+        "profile",
+        "profileSearch",
+      ].includes(page);
+    }
+    return page === item;
+  };
+
+  const buttonClass = (item?: NavItem): string =>
+    cn("relative min-h-10 min-w-10 shrink-0 px-2 md:min-h-9 md:min-w-9", {
+      "text-main after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded after:bg-main":
+        item !== undefined && isNavItemActive(item),
       "opacity-(--nav-focus-opacity)": isFocusMode(),
     });
+
+  const itemDataset = (item: NavItem): Record<string, string> => ({
+    "data-nav-item": item,
+    ...(isNavItemActive(item)
+      ? { "aria-current": "page", "data-nav-current": "true" }
+      : {}),
+  });
 
   createEffectOn(getSnapshot, (snapshot) => {
     if (snapshot === undefined) {
@@ -76,168 +108,188 @@ export function Nav(): JSXElement {
     serverConfig.data?.users.signUp ?? true;
 
   return (
-    <nav class={cn("z-5 flex w-full items-center gap-1 md:gap-2")}>
-      <Button
-        variant="text"
-        fa={{
-          icon: "fa-keyboard",
-          fixedWidth: true,
-        }}
-        to="/"
-        class={buttonClass()}
-        dataset={{
-          "data-nav-item": "test",
-        }}
-        onClick={() => {
-          if (getRoutePage() === "test") void restartTest();
-        }}
-      />
-      <Button
-        variant="text"
-        fa={{
-          icon: "fa-crown",
-          fixedWidth: true,
-        }}
-        dataset={{
-          "data-nav-item": "leaderboards",
-        }}
-        class={buttonClass()}
-        to="/leaderboards"
-      />
-      <Button
-        variant="text"
-        fa={{
-          icon: "fa-info",
-          fixedWidth: true,
-        }}
-        class={buttonClass()}
-        dataset={{
-          "data-nav-item": "about",
-        }}
-        to="/about"
-      />
-      <Button
-        variant="text"
-        fa={{
-          icon: "fa-cog",
-          fixedWidth: true,
-        }}
-        class={buttonClass()}
-        to="/settings"
-        dataset={{
-          "data-nav-item": "settings",
-        }}
-      />
-      <div class="grow"></div>
-      <Button
-        variant="text"
-        fa={{
-          icon: "fa-bell",
-          fixedWidth: true,
-        }}
-        dataset={{
-          "data-nav-item": "alerts",
-        }}
-        onClick={() => {
-          showModal("Alerts");
-        }}
-        class={cn(buttonClass(), "relative")}
-      >
-        <NotificationBubble
-          variant="fromCorner"
-          show={showAlertsNotificationBubble()}
-        />
-      </Button>
-      <AnimePresence exitBeforeEnter>
-        <Show
-          when={getSnapshot()}
-          fallback={
-            <Anime
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, duration: 125 }}
-              exit={{ opacity: 0, duration: 125 }}
-            >
-              <Show when={showLoginButton()}>
-                <Button
-                  variant="text"
-                  to="/login"
-                  dataset={{
-                    "data-nav-item": "login",
-                  }}
-                  fa={{
-                    icon: "fa-user",
-                    variant: "regular",
-                    fixedWidth: true,
-                  }}
-                  class={buttonClass()}
-                />
-              </Show>
-            </Anime>
-          }
+    <nav
+      aria-label="Main navigation"
+      class="z-5 flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-1"
+    >
+      <div class="flex shrink-0 items-center gap-0.5 md:gap-1">
+        <Button
+          variant="text"
+          fa={{ icon: "fa-keyboard", fixedWidth: true }}
+          balloon={{ text: "Typing test", position: "down" }}
+          to="/"
+          class={buttonClass("test")}
+          dataset={itemDataset("test")}
+          onClick={() => {
+            if (getRoutePage() === "test") void restartTest();
+          }}
         >
-          {(snap) => (
-            <Anime
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, duration: 125 }}
-              exit={{ opacity: 0, duration: 125 }}
-            >
-              <div
-                ref={accountMenuRef}
-                class={cn(
-                  "relative",
-                  !isFocusMode() &&
-                    "hover:**:data-[ui-element='accountMenu']:pointer-events-auto hover:**:data-[ui-element='accountMenu']:opacity-100",
-                  "has-focus-visible:**:data-[ui-element='accountMenu']:pointer-events-auto has-focus-visible:**:data-[ui-element='accountMenu']:opacity-100",
-                  getAccountMenuOpen() &&
-                    "**:data-[ui-element='accountMenu']:pointer-events-auto **:data-[ui-element='accountMenu']:opacity-100",
-                )}
-                // oxlint-disable-next-line react/no-unknown-property
-                on:click={(e: MouseEvent) => {
-                  if (isCoarse()) {
-                    if (e.target instanceof HTMLAnchorElement) {
+          <span class="hidden sm:inline">test</span>
+        </Button>
+        <Button
+          variant="text"
+          fa={{ icon: "fa-crown", fixedWidth: true }}
+          balloon={{ text: "Leaderboards", position: "down" }}
+          dataset={itemDataset("leaderboards")}
+          class={buttonClass("leaderboards")}
+          to="/leaderboards"
+        >
+          <span class="hidden sm:inline">leaderboards</span>
+        </Button>
+        <Button
+          variant="text"
+          fa={{ icon: "fa-info", fixedWidth: true }}
+          balloon={{ text: "About", position: "down" }}
+          class={buttonClass("about")}
+          dataset={itemDataset("about")}
+          to="/about"
+        >
+          <span class="hidden sm:inline">about</span>
+        </Button>
+        <Button
+          variant="text"
+          fa={{ icon: "fa-cog", fixedWidth: true }}
+          balloon={{ text: "Settings", position: "down" }}
+          to="/settings"
+          class={buttonClass("settings")}
+          dataset={itemDataset("settings")}
+        >
+          <span class="hidden sm:inline">settings</span>
+        </Button>
+      </div>
+      <div class="ml-auto flex shrink-0 items-center gap-0.5 md:gap-1">
+        <Button
+          variant="text"
+          fa={{ icon: "fa-bell", fixedWidth: true }}
+          balloon={{ text: "Alerts", position: "down" }}
+          dataset={{ "data-nav-item": "alerts" }}
+          onClick={() => {
+            showModal("Alerts");
+          }}
+          class={cn(buttonClass(), "relative")}
+        >
+          <span class="hidden sm:inline">alerts</span>
+          <NotificationBubble
+            variant="fromCorner"
+            show={showAlertsNotificationBubble()}
+          />
+        </Button>
+        <AnimePresence exitBeforeEnter>
+          <Show
+            when={getSnapshot()}
+            fallback={
+              <Anime
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, duration: 125 }}
+                exit={{ opacity: 0, duration: 125 }}
+              >
+                <Show when={showLoginButton()}>
+                  <Button
+                    variant="text"
+                    to="/login"
+                    balloon={{ text: "Log in", position: "down" }}
+                    dataset={itemDataset("login")}
+                    fa={{
+                      icon: "fa-user",
+                      variant: "regular",
+                      fixedWidth: true,
+                    }}
+                    class={buttonClass("login")}
+                  >
+                    <span class="hidden sm:inline">log in</span>
+                  </Button>
+                </Show>
+              </Anime>
+            }
+          >
+            {(snap) => (
+              <Anime
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, duration: 125 }}
+                exit={{ opacity: 0, duration: 125 }}
+              >
+                <div
+                  ref={accountMenuRef}
+                  class={cn(
+                    "relative",
+                    !isFocusMode() &&
+                      "hover:**:data-[ui-element='accountMenu']:pointer-events-auto hover:**:data-[ui-element='accountMenu']:opacity-100",
+                    "has-focus-visible:**:data-[ui-element='accountMenu']:pointer-events-auto has-focus-visible:**:data-[ui-element='accountMenu']:opacity-100",
+                    getAccountMenuOpen() &&
+                      "**:data-[ui-element='accountMenu']:pointer-events-auto **:data-[ui-element='accountMenu']:opacity-100",
+                  )}
+                  onMouseEnter={() => {
+                    if (!isCoarse()) setAccountMenuOpen(true);
+                  }}
+                  onMouseLeave={() => {
+                    if (!isCoarse()) setAccountMenuOpen(false);
+                  }}
+                  // oxlint-disable-next-line react/no-unknown-property
+                  on:focusin={() => setAccountMenuOpen(true)}
+                  // oxlint-disable-next-line react/no-unknown-property
+                  on:focusout={(e: FocusEvent) => {
+                    const el = accountMenuEl();
+                    if (
+                      !el ||
+                      !el.native.contains(e.relatedTarget as Node | null)
+                    ) {
+                      setAccountMenuOpen(false);
+                    }
+                  }}
+                  // oxlint-disable-next-line react/no-unknown-property
+                  on:click={(e: MouseEvent) => {
+                    if (isCoarse() && e.target instanceof HTMLAnchorElement) {
                       if (e.target.dataset["navItem"] === "account") {
                         e.preventDefault();
                         e.stopPropagation();
                       }
                       setAccountMenuOpen((prev) => !prev);
                     }
-                  }
-                }}
-              >
-                <Button
-                  variant="text"
-                  class={cn(
-                    "h-full",
-                    "hover:**:data-[ui-element='userLevel']:bg-(--themable-button-hover-text)",
-                    { "opacity-(--nav-focus-opacity)": isFocusMode() },
-                  )}
-                  to="/account"
-                  dataset={{
-                    "data-nav-item": "account",
                   }}
                 >
-                  <User
-                    user={snap()}
-                    showAvatar={true}
-                    iconsOnly={true}
-                    hideNameOnSmallScreens={true}
-                    level={getAnimatedLevel()}
-                    showSpinner={getAccountButtonSpinner()}
-                    showNotificationBubble={showFriendsNotificationBubble()}
-                    fontClass="text-em-xs"
+                  <Button
+                    variant="text"
+                    balloon={{ text: "Account", position: "down" }}
+                    class={cn(
+                      "min-h-10 min-w-10 shrink-0 px-2 md:min-h-9 md:min-w-9",
+                      "hover:**:data-[ui-element='userLevel']:bg-(--themable-button-hover-text)",
+                      {
+                        "text-main after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded after:bg-main":
+                          isNavItemActive("account"),
+                        "opacity-(--nav-focus-opacity)": isFocusMode(),
+                      },
+                    )}
+                    to="/account"
+                    dataset={{
+                      ...itemDataset("account"),
+                      "aria-expanded": String(getAccountMenuOpen()),
+                      "aria-controls": "accountMenu",
+                    }}
+                  >
+                    <User
+                      user={snap()}
+                      showAvatar={true}
+                      iconsOnly={true}
+                      hideNameOnSmallScreens={true}
+                      level={getAnimatedLevel()}
+                      showSpinner={getAccountButtonSpinner()}
+                      showNotificationBubble={showFriendsNotificationBubble()}
+                      fontClass="text-em-xs"
+                    />
+                    <span class="hidden sm:inline">account</span>
+                  </Button>
+                  <AccountMenu
+                    showFriendsNotificationBubble={showFriendsNotificationBubble()}
                   />
-                </Button>
-                <AccountMenu
-                  showFriendsNotificationBubble={showFriendsNotificationBubble()}
-                />
-              </div>
-              <div class="relative">
-                <AccountXpBar />
-              </div>
-            </Anime>
-          )}
-        </Show>
-      </AnimePresence>
+                </div>
+                <div class="relative">
+                  <AccountXpBar />
+                </div>
+              </Anime>
+            )}
+          </Show>
+        </AnimePresence>
+      </div>
     </nav>
   );
 }
