@@ -16,6 +16,7 @@ type Sound = {
 };
 type SurvivalAudio = {
   unlock(): void;
+  setMusic(enabled: boolean): void;
   play(effects: Feedback[]): void;
   close(): void;
 };
@@ -137,10 +138,50 @@ function playNoise(
   source.stop(now + noise.duration);
 }
 
+// Four bars in A minor. Render once so the beat stays steady between animation frames.
+function createMusicLoop(audio: AudioContext): AudioBuffer {
+  const rate = 22050;
+  const step = Math.round((rate * 60) / 108 / 2);
+  const roots = [45, 41, 48, 43];
+  const melody = [
+    69, 0, 76, 72, 0, 71, 72, 0, 69, 72, 0, 77, 0, 76, 72, 0, 67, 0, 72, 76, 0,
+    79, 76, 0, 71, 74, 0, 79, 0, 74, 71, 67,
+  ];
+  const buffer = audio.createBuffer(1, melody.length * step, rate);
+  const samples = buffer.getChannelData(0);
+  function note(
+    index: number,
+    midi: number,
+    length: number,
+    volume: number,
+  ): void {
+    const frequency = 440 * 2 ** ((midi - 69) / 12);
+    const count = Math.floor(step * length);
+    for (let i = 0; i < count; i++) {
+      const phase = (2 * Math.PI * frequency * i) / rate;
+      const envelope = Math.min(1, i / 160) * (1 - i / count) ** 2;
+      const offset = index * step + i;
+      samples[offset] =
+        (samples[offset] ?? 0) +
+        volume * envelope * (Math.sin(phase) + 0.22 * Math.sin(phase * 2));
+    }
+  }
+  melody.forEach((pitch, index) => {
+    if (pitch > 0) note(index, pitch, 0.88, 0.075);
+    if (index % 2 === 0) {
+      const root = roots[Math.floor(index / 8)] ?? 45;
+      note(index, index % 8 === 6 ? root + 7 : root, 1.65, 0.11);
+    }
+  });
+  return buffer;
+}
+
 export function createSurvivalAudio(): SurvivalAudio {
   let audio: AudioContext | undefined;
   let output: GainNode | undefined;
   let noise: AudioBuffer | undefined;
+  let musicBuffer: AudioBuffer | undefined;
+  let musicSource: AudioBufferSourceNode | undefined;
   const heard = new WeakSet<Feedback>();
   const lastPlayed: Partial<Record<Feedback["kind"], number>> = {};
 
@@ -158,6 +199,24 @@ export function createSurvivalAudio(): SurvivalAudio {
         }
       } catch {
         // Audio may be unavailable. The game can still start.
+      }
+    },
+    setMusic(enabled: boolean): void {
+      if (!enabled) {
+        musicSource?.stop();
+        musicSource?.disconnect();
+        musicSource = undefined;
+      } else if (
+        audio?.state === "running" &&
+        output !== undefined &&
+        musicSource === undefined
+      ) {
+        musicBuffer ??= createMusicLoop(audio);
+        musicSource = audio.createBufferSource();
+        musicSource.buffer = musicBuffer;
+        musicSource.loop = true;
+        musicSource.connect(output);
+        musicSource.start();
       }
     },
     play(effects: Feedback[]): void {

@@ -17,6 +17,8 @@ Se faltar `node_modules`, instale as dependências seguindo o setup do repositó
 
 ## Jogar
 
+Durante a partida, a arena se ajusta à área visível acima do campo de digitação, inclusive com o teclado virtual aberto. O primeiro nível exige 120 XP e o custo aumenta 25% por nível. A opção **Música de fundo** controla a trilha eletrônica separadamente dos tiros e impactos. A trilha pausa durante as escolhas de melhoria e ao interromper a partida.
+
 Selecione sobrevivência (chefe aos 10 minutos), infinito ou treinamento sem morte. Configure dificuldade, português brasileiro/inglês, vocabulário comum/1k, comprimentos e pesos de palavras curtas/médias/longas. Inicie e digite no campo abaixo da arena. Backspace corrige; Esc cancela a palavra e, sem seleção, pausa. Mudar o foco ou a aba pausa a simulação. Retome pelo botão. Reiniciar não recarrega a página.
 
 As palavras compatíveis ficam destacadas enquanto você digita. Se uma palavra inteira também for o início de outra, como `casa` e `casal`, pressione Enter para confirmar a curta ou continue digitando a longa. Erros precisam de correção. Espaços, números e pontuação contam como erros. IME confirma apenas a composição final, normalizada em NFC. Colar/arrastar texto não dispara. Se o alvo sair da arena, o prefixo é preservado enquanto houver outro alvo compatível.

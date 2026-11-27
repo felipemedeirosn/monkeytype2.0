@@ -40,6 +40,18 @@ type NavItem =
   | "login"
   | "account";
 
+function NavItemLabel(props: { text: string }): JSXElement {
+  return (
+    <>
+      <span class="hidden sm:inline">{props.text}</span>
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-3 bottom-0 hidden h-0.5 rounded bg-main group-data-[nav-current=true]/nav-item:block"
+      ></span>
+    </>
+  );
+}
+
 export function Nav(): JSXElement {
   const [getAccountMenuOpen, setAccountMenuOpen] = createSignal(false);
   const isCoarse = (): boolean =>
@@ -72,11 +84,13 @@ export function Nav(): JSXElement {
   };
 
   const buttonClass = (item?: NavItem): string =>
-    cn("relative min-h-10 min-w-10 shrink-0 px-2 md:min-h-9 md:min-w-9", {
-      "text-main after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded after:bg-main":
-        item !== undefined && isNavItemActive(item),
-      "opacity-(--nav-focus-opacity)": isFocusMode(),
-    });
+    cn(
+      "group/nav-item relative min-h-10 min-w-10 shrink-0 px-2 md:min-h-9 md:min-w-9",
+      {
+        "text-main": item !== undefined && isNavItemActive(item),
+        "opacity-(--nav-focus-opacity)": isFocusMode(),
+      },
+    );
 
   const itemDataset = (item: NavItem): Record<string, string> => ({
     "data-nav-item": item,
@@ -125,7 +139,7 @@ export function Nav(): JSXElement {
             if (getRoutePage() === "test") void restartTest();
           }}
         >
-          <span class="hidden sm:inline">test</span>
+          <NavItemLabel text="test" />
         </Button>
         <Button
           variant="text"
@@ -135,7 +149,7 @@ export function Nav(): JSXElement {
           class={buttonClass("leaderboards")}
           to="/leaderboards"
         >
-          <span class="hidden sm:inline">leaderboards</span>
+          <NavItemLabel text="leaderboards" />
         </Button>
         <Button
           variant="text"
@@ -145,7 +159,7 @@ export function Nav(): JSXElement {
           dataset={itemDataset("survival")}
           to="/survival"
         >
-          <span class="hidden sm:inline">survival</span>
+          <NavItemLabel text="survival" />
         </Button>
         <Button
           variant="text"
@@ -155,7 +169,7 @@ export function Nav(): JSXElement {
           dataset={itemDataset("about")}
           to="/about"
         >
-          <span class="hidden sm:inline">about</span>
+          <NavItemLabel text="about" />
         </Button>
         <Button
           variant="text"
@@ -165,7 +179,7 @@ export function Nav(): JSXElement {
           class={buttonClass("settings")}
           dataset={itemDataset("settings")}
         >
-          <span class="hidden sm:inline">settings</span>
+          <NavItemLabel text="settings" />
         </Button>
       </div>
       <div class="ml-auto flex shrink-0 items-center gap-0.5 md:gap-1">
@@ -207,7 +221,7 @@ export function Nav(): JSXElement {
                     }}
                     class={buttonClass("login")}
                   >
-                    <span class="hidden sm:inline">log in</span>
+                    <NavItemLabel text="log in" />
                   </Button>
                 </Show>
               </Anime>
@@ -262,13 +276,8 @@ export function Nav(): JSXElement {
                     variant="text"
                     balloon={{ text: "Account", position: "down" }}
                     class={cn(
-                      "min-h-10 min-w-10 shrink-0 px-2 md:min-h-9 md:min-w-9",
+                      buttonClass("account"),
                       "hover:**:data-[ui-element='userLevel']:bg-(--themable-button-hover-text)",
-                      {
-                        "text-main after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded after:bg-main":
-                          isNavItemActive("account"),
-                        "opacity-(--nav-focus-opacity)": isFocusMode(),
-                      },
                     )}
                     to="/account"
                     dataset={{
@@ -287,7 +296,7 @@ export function Nav(): JSXElement {
                       showNotificationBubble={showFriendsNotificationBubble()}
                       fontClass="text-em-xs"
                     />
-                    <span class="hidden sm:inline">account</span>
+                    <NavItemLabel text="account" />
                   </Button>
                   <AccountMenu
                     showFriendsNotificationBubble={showFriendsNotificationBubble()}

@@ -58,6 +58,13 @@ describe("Typing Survival page integration", () => {
     });
     expect(input.hasAttribute("disabled")).toBe(false);
     expect(document.activeElement).toBe(input);
+    const arenaPage = input.closest<HTMLElement>(
+      '[data-ui-element="typing-survival"]',
+    );
+    expect(arenaPage?.classList.contains("fixed")).toBe(true);
+    expect(arenaPage?.style.height).toBe(
+      `${window.visualViewport?.height ?? window.innerHeight}px`,
+    );
     expect(screen.getByLabelText("Vida do núcleo").getAttribute("value")).toBe(
       "300",
     );
@@ -73,6 +80,7 @@ describe("Typing Survival page integration", () => {
     expect(
       screen.getByRole("region", { name: "Resultados Typing Survival" }),
     ).toBeTruthy();
+    expect(arenaPage?.classList.contains("fixed")).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Jogar novamente" }));
     await vi.advanceTimersByTimeAsync(50);
     expect(

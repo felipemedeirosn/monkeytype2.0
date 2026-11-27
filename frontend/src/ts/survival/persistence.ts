@@ -43,7 +43,12 @@ const profileSchema = z.object({
       modifier: z.enum(["standard", "overclock"]).default("standard"),
       effects: z.boolean(),
       sound: z.boolean(),
+      music: z.boolean().optional(),
     })
+    .transform((settings) => ({
+      ...settings,
+      music: settings.music ?? settings.sound,
+    }))
     .refine(
       (settings) =>
         settings.minLength <= settings.maxLength &&

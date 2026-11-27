@@ -54,6 +54,7 @@ export type Settings = {
   modifier: "standard" | "overclock";
   effects: boolean;
   sound: boolean;
+  music: boolean;
 };
 export type Status = {
   kind: StatusKind;

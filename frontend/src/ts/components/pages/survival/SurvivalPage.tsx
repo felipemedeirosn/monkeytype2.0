@@ -1,4 +1,12 @@
-import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  onCleanup,
+  onMount,
+  Show,
+} from "solid-js";
 
 import type {
   AuxiliaryId,
@@ -71,6 +79,8 @@ export function SurvivalPage() {
   let frame = 0;
   let disposed = false;
   const audio = createSurvivalAudio();
+  const [viewportHeight, setViewportHeight] = createSignal(window.innerHeight);
+  const [viewportTop, setViewportTop] = createSignal(0);
   const persist = (): void => {
     try {
       if (!saveProfile(localStorage, profile())) {
@@ -86,11 +96,14 @@ export function SurvivalPage() {
     setProfile((current) => ({ ...current }));
   };
   const refresh = (): void => {
+    audio.setMusic(game?.phase === "playing" && game.settings.music);
     setView(game);
   };
   const focus = (): void => {
     queueMicrotask(() => {
-      if (!disposed && game?.phase === "playing") input?.focus();
+      if (!disposed && game?.phase === "playing") {
+        input?.focus({ preventScroll: true });
+      }
     });
   };
   const finish = (): void => {
@@ -112,7 +125,7 @@ export function SurvivalPage() {
       ) {
         throw new Error("Revise os comprimentos e os pesos das palavras.");
       }
-      if (config.sound) audio.unlock();
+      if (config.sound || config.music) audio.unlock();
       const language = await getLanguage(
         config.vocabulary === "expanded"
           ? `${config.language}_1k`
@@ -138,7 +151,7 @@ export function SurvivalPage() {
   const resume = (): void => {
     if (game !== undefined) {
       resumeGame(game);
-      if (game.settings.sound) audio.unlock();
+      if (game.settings.sound || game.settings.music) audio.unlock();
     }
     refresh();
     focus();
@@ -181,6 +194,8 @@ export function SurvivalPage() {
   };
   const phase = () => view()?.phase;
   const ended = () => phase() === "won" || phase() === "lost";
+  const inArena = createMemo(() => phase() !== undefined && !ended());
+  const compact = () => inArena() && viewportHeight() < 540;
   const critBonus = () => {
     const current = view();
     return current === undefined
@@ -203,6 +218,27 @@ export function SurvivalPage() {
       .join(" ");
   };
   onMount(() => {
+    // The top layer keeps the arena above site banners and transformed page containers.
+    createEffect(() => {
+      const active = inArena();
+      if (root === undefined || typeof root.showPopover !== "function") return;
+      if (active) {
+        root.popover = "manual";
+        root.showPopover();
+      } else if (root.popover === "manual") {
+        root.hidePopover();
+        root.removeAttribute("popover");
+      }
+    });
+    const viewport = window.visualViewport;
+    const fitViewport = (): void => {
+      setViewportHeight(viewport?.height ?? window.innerHeight);
+      setViewportTop(viewport?.offsetTop ?? 0);
+    };
+    fitViewport();
+    viewport?.addEventListener("resize", fitViewport);
+    viewport?.addEventListener("scroll", fitViewport);
+    window.addEventListener("resize", fitViewport);
     try {
       const loaded = loadProfile(localStorage);
       setProfile(loaded);
@@ -250,6 +286,9 @@ export function SurvivalPage() {
     };
     frame = requestAnimationFrame(loop);
     onCleanup(() => {
+      viewport?.removeEventListener("resize", fitViewport);
+      viewport?.removeEventListener("scroll", fitViewport);
+      window.removeEventListener("resize", fitViewport);
       unbind?.();
       window.removeEventListener("blur", pause);
       document.removeEventListener("visibilitychange", visibility);
@@ -268,10 +307,22 @@ export function SurvivalPage() {
   return (
     <div
       ref={(element) => (root = element)}
-      class="flex w-full flex-col gap-4 py-6"
+      class={cn("flex w-full flex-col gap-4 py-6", {
+        "fixed inset-x-0 bottom-auto z-50 m-0 gap-1 overflow-hidden overscroll-none border-0 bg-bg p-2 text-text sm:gap-2":
+          inArena(),
+      })}
+      style={
+        inArena()
+          ? { height: `${viewportHeight()}px`, top: `${viewportTop()}px` }
+          : undefined
+      }
       data-ui-element="typing-survival"
     >
-      <div class="flex flex-wrap items-center justify-between gap-3">
+      <div
+        class={cn("flex flex-wrap items-center justify-between gap-3", {
+          hidden: inArena(),
+        })}
+      >
         <div>
           <div class="text-xs tracking-widest text-sub">
             MONKEYTYPE / ARCADE
@@ -496,6 +547,16 @@ export function SurvivalPage() {
                 />
                 Efeitos sonoros
               </label>
+              <label class="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={settings().music}
+                  onChange={(event) =>
+                    change("music", event.currentTarget.checked)
+                  }
+                />
+                Música de fundo
+              </label>
             </div>
             <div class="flex gap-3">
               <Button
@@ -624,7 +685,13 @@ export function SurvivalPage() {
       </Show>
       <Show when={view() !== undefined}>
         <div
-          class="grid grid-cols-3 gap-3 rounded-lg bg-sub-alt p-4 text-sm md:grid-cols-6"
+          class={cn(
+            "grid grid-cols-3 gap-1 rounded-lg bg-sub-alt p-2 text-xs sm:grid-cols-6",
+            {
+              "grid-cols-2 sm:grid-cols-2 [&>div:nth-child(n+3)]:hidden":
+                compact(),
+            },
+          )}
           aria-label="Estatísticas da partida"
         >
           <div>
@@ -674,7 +741,14 @@ export function SurvivalPage() {
             <div>{metrics().accuracy.toFixed(1)}%</div>
           </div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div
+          class={cn(
+            "flex flex-wrap items-center justify-between gap-2 text-xs",
+            {
+              "justify-end [&>span]:hidden": compact(),
+            },
+          )}
+        >
           <span class="text-main">
             Word Rush {view()?.combo.rush}/5 · +{(view()?.combo.rush ?? 0) * 10}
             % cadência
@@ -699,7 +773,9 @@ export function SurvivalPage() {
             }}
           />
         </div>
-        <Show when={Object.keys(view()?.auxiliaries ?? {}).length > 0}>
+        <Show
+          when={!compact() && Object.keys(view()?.auxiliaries ?? {}).length > 0}
+        >
           <p class="text-xs text-sub">
             <For each={Object.entries(view()?.auxiliaries ?? {})}>
               {([id, count]) => (
@@ -728,15 +804,19 @@ export function SurvivalPage() {
       <div
         class={cn("relative overflow-hidden rounded-xl border border-sub", {
           hidden: view() === undefined,
+          "min-h-0 flex-1": inArena(),
         })}
       >
         <canvas
           ref={(element) => (canvas = element)}
-          class="block aspect-[5/3] min-h-80 w-full"
+          class={cn(
+            "block w-full",
+            inArena() ? "absolute inset-0 h-full" : "aspect-[5/3]",
+          )}
           aria-label="Arena Typing Survival. Digite as palavras dos inimigos para atacar."
         ></canvas>
         <Show when={phase() === "paused" || phase() === "upgrade" || ended()}>
-          <div class="absolute inset-0 flex items-center justify-center overflow-y-auto bg-bg/95 p-4">
+          <div class="absolute inset-0 flex flex-col items-center overflow-y-auto bg-bg/95 p-4 [&>section]:my-auto">
             <Show when={phase() === "paused"}>
               <section
                 aria-label="Partida pausada"
@@ -824,11 +904,15 @@ export function SurvivalPage() {
         </Show>
       </div>
       <div
-        class={cn("rounded-lg bg-sub-alt p-3", {
-          hidden: view() === undefined || ended(),
+        class={cn("shrink-0 rounded-lg bg-sub-alt p-2", {
+          hidden: phase() !== "playing",
         })}
       >
-        <div class="mb-2 flex flex-wrap justify-between gap-2 text-sm">
+        <div
+          class={cn("mb-2 flex flex-wrap justify-between gap-2 text-sm", {
+            hidden: compact(),
+          })}
+        >
           <span class="text-sub">
             {target() === undefined
               ? "Digite para selecionar um alvo"
@@ -843,7 +927,7 @@ export function SurvivalPage() {
               : ""}
           </span>
         </div>
-        <div class="mb-2 min-h-7 text-xl" aria-live="polite">
+        <div class="truncate text-lg" aria-live="polite">
           <For each={(view()?.input ?? "").split("")}>
             {(char, index) => (
               <span
@@ -867,7 +951,7 @@ export function SurvivalPage() {
           ref={(element) => (input = element)}
           aria-label="Digitar palavra do alvo"
           placeholder="Digite aqui · Esc cancela / pausa"
-          class="w-full rounded bg-bg p-3 text-text outline-main"
+          class="w-full rounded bg-bg p-2 text-[max(16px,1rem)] text-text outline-main"
           autocomplete="off"
           // oxlint-disable-next-line react/no-unknown-property -- Solid uses native attribute names
           autocapitalize="off"
@@ -875,7 +959,7 @@ export function SurvivalPage() {
           spellcheck={false}
           disabled={phase() !== "playing"}
         />
-        <p class="mt-2 text-xs text-sub">
+        <p class={cn("mt-1 text-xs text-sub", { hidden: compact() })}>
           Backspace corrige · Esc cancela; com o campo vazio, pausa.
         </p>
       </div>

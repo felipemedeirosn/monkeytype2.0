@@ -491,7 +491,10 @@ describe("survival progression and lifecycle", () => {
   });
   it("pauses on leveling, offers three eligible unique options and resumes", () => {
     const current = game();
-    current.xp = 100;
+    current.xp = BALANCE.initialXp - 1;
+    checkLevel(current);
+    expect(current.phase).toBe("playing");
+    current.xp++;
     checkLevel(current);
     expect(current.phase).toBe("upgrade");
     expect(current.level).toBe(2);
@@ -528,7 +531,7 @@ describe("survival progression and lifecycle", () => {
       if (upgrade === undefined) throw new Error("missing upgrade");
       expect(eligibleUpgrade(current, upgrade)).toBe(false);
     }
-    current.xp = 100;
+    current.xp = current.nextXp;
     checkLevel(current);
     expect(rerollUpgrades(current)).toBe(true);
     expect(rerollUpgrades(current)).toBe(true);

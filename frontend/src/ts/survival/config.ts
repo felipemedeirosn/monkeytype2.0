@@ -14,7 +14,7 @@ export const BALANCE = {
   maxProjectiles: 160,
   maxZones: 24,
   maxFeedback: 100,
-  initialXp: 100,
+  initialXp: 120,
   spawnInterval: 2,
   rushWindow: 4,
   rushDecay: 3,
@@ -33,6 +33,7 @@ export const DEFAULT_SETTINGS: Settings = {
   modifier: "standard",
   effects: true,
   sound: true,
+  music: true,
 };
 export const DIFFICULTY = {
   easy: { health: 0.8, speed: 0.65, spawn: 1.5, budget: 0.7 },
