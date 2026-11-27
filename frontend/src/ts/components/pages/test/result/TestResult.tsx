@@ -33,6 +33,7 @@ import { UserFlags } from "../../../common/UserFlags";
 import { RaceResult } from "../minigames/RaceResult";
 import { ResultButtons } from "./ResultButtons";
 import { ResultChart } from "./ResultChart";
+import { ResultImprovementInsights } from "./ResultImprovementInsights";
 import { ResultMainStats } from "./ResultMainStats";
 import { ResultReplay } from "./ResultReplay";
 import { ResultSecondaryStats } from "./ResultSecondaryStats";
@@ -85,7 +86,11 @@ export function TestResult(): JSXElement {
           <div id="resultScreenshotTarget">
             <RaceResult wpm={test().result.wpm} />
             <Show when={!getGlarsesMode()}>
-              <div class={cn("mb-4 grid gap-4 md:grid-cols-[auto_1fr]")}>
+              <div
+                class={cn(
+                  "mb-4 grid gap-4 xl:grid-cols-[minmax(14rem,0.7fr)_minmax(0,1.3fr)]",
+                )}
+              >
                 <ResultMainStats
                   result={test().result}
                   eventLog={test().eventLog}
@@ -95,6 +100,10 @@ export function TestResult(): JSXElement {
                   eventLog={test().eventLog}
                 />
               </div>
+              <ResultImprovementInsights
+                result={test().result}
+                eventLog={test().eventLog}
+              />
               <ResultSecondaryStats result={test().result} />
               <ResultWordsHistory eventLog={test().eventLog} />
               <ResultReplay />

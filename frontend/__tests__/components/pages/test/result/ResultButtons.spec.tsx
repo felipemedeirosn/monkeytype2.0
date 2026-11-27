@@ -4,13 +4,19 @@ import { render } from "@solidjs/testing-library";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { restartMock } = vi.hoisted(() => ({ restartMock: vi.fn() }));
+const { restartMock, historyMock } = vi.hoisted(() => ({
+  restartMock: vi.fn(),
+  historyMock: vi.fn(),
+}));
 vi.mock("../../../../../src/ts/test/test-logic", () => ({
   restartTest: restartMock,
   repeatTest: vi.fn(),
 }));
 vi.mock("../../../../../src/ts/states/router", () => ({
   getRoutePage: () => "test",
+}));
+vi.mock("../../../../../src/ts/test/words-history", () => ({
+  toggleResultWords: historyMock,
 }));
 
 import { ResultButtons } from "../../../../../src/ts/components/pages/test/result/ResultButtons";
@@ -23,6 +29,28 @@ import {
 } from "../../../../../src/ts/states/test";
 
 describe("ResultButtons", () => {
+  it("places input history in the action row and toggles it", async () => {
+    const user = userEvent.setup();
+    const { getAllByRole, getByLabelText } = render(() => (
+      <ResultButtons glarses={false} />
+    ));
+
+    const labels = getAllByRole("button").map((button) =>
+      button.getAttribute("aria-label"),
+    );
+    expect(labels).toEqual([
+      "Next test",
+      "Repeat test",
+      "Practice words",
+      "Review input history",
+      "Watch replay",
+      "Copy screenshot to clipboard\n(shift click to download)",
+    ]);
+
+    await user.click(getByLabelText("Review input history"));
+    expect(historyMock).toHaveBeenCalledOnce();
+  });
+
   it("when result page is mounted, resultButtonsPrefocusTarget receives focus", () => {
     const { container } = render(() => <ResultButtons glarses={false} />);
 

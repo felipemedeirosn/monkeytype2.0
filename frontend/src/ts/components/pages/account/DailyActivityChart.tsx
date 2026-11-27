@@ -158,6 +158,15 @@ export function DailyActivityChart(props: {
                       const item = dataQueryData()[tooltipItem.dataIndex];
                       if (item === undefined) return "unknown";
 
+                      const consistency = item.avgConsistency;
+                      const consistencyText =
+                        typeof consistency === "number" &&
+                        Number.isFinite(consistency)
+                          ? props.format.percentage(consistency, {
+                              showDecimalPlaces: true,
+                            })
+                          : "unavailable";
+
                       return `
 Time Typing: ${secondsToString(Math.round(item.timeTyping), true, true)}
 Tests Completed: ${item.completed}
@@ -165,7 +174,7 @@ Restarts per test: ${roundTo2(item.restarted / item.completed)}
 Highest  ${props.format.typingSpeedUnit.toUpperCase()}: ${formatSpeed(item.maxWpm)}
 Average ${props.format.typingSpeedUnit.toUpperCase()}: ${formatSpeed(item.avgWpm)}
 Average Accuracy: ${props.format.accuracy(item.avgAcc, { showDecimalPlaces: true })}
-Average Consistency: ${props.format.percentage(item.avgConsistency, { showDecimalPlaces: true })}
+Average Consistency: ${consistencyText}
                       `;
                     },
                     label: function (): string {

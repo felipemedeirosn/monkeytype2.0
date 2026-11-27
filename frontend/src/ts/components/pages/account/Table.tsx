@@ -133,8 +133,21 @@ function getColumns<M extends Mode>({
     }),
     defineColumn("consistency", {
       header: "consistency",
-      cell: (info) =>
-        format.percentage(info.getValue(), { showDecimalPlaces: true }),
+      cell: (info) => {
+        const consistency = info.getValue();
+        return (
+          <Show
+            when={
+              typeof consistency === "number" && Number.isFinite(consistency)
+            }
+            fallback={<span class="text-sub">unavailable</span>}
+          >
+            {format.percentage(consistency, {
+              showDecimalPlaces: true,
+            })}
+          </Show>
+        );
+      },
       meta: {
         breakpoint: "xs",
       },
