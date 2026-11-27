@@ -15,7 +15,6 @@ import { Advertisement } from "../common/Advertisement";
 import { Anime } from "../common/anime";
 import { DevTools } from "../dev/DevTools";
 import { FocusModeExit } from "../layout/FocusModeExit";
-import { Footer } from "../layout/footer/Footer";
 import { Header } from "../layout/header/Header";
 import { Overlays } from "../layout/overlays/Overlays";
 import { Modals } from "../modals/Modals";
@@ -62,7 +61,6 @@ export function App(): JSXElement {
             vertical
           />
         </main>
-        <Footer />
         <Advertisement id="ad-footer" visible={"sellout"} />
       </Anime>
       <DevTools />

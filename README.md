@@ -6,4 +6,4 @@ Nosso trabalho: [ponto de partida](docs/BASELINE.md) · [melhorias](docs/melhori
 
 ## Typing Survival
 
-Minigame integrado ao Monkeytype 2.0. Abra **survival** no cabeçalho ou acesse `/survival`. [Como executar, jogar e ajustar o modo](docs/typing-survival.md).
+Minigame integrado ao Monkeytype 2.0. Abra **Typing Survival** no cabeçalho ou acesse `/survival`. [Como executar, jogar e ajustar o modo](docs/typing-survival.md).

@@ -1,6 +1,6 @@
 # Typing Survival
 
-Abra **survival** no cabeçalho ou acesse `/survival`. Para a corrida de animais, abra a paleta de comandos do teste de digitação e procure **Start Animal race**.
+Abra **Typing Survival** no cabeçalho ou acesse `/survival`. Para a corrida de animais, abra a paleta de comandos do teste de digitação e procure **Start Animal race**.
 
 ## Executar no Windows
 

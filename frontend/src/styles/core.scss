@@ -46,7 +46,7 @@
 
 #app {
   min-height: 100vh;
-  grid-template-rows: [top-start] auto [content-start] 1fr [content-end] auto [top-end];
+  grid-template-rows: [top-start] auto [content-start] 1fr [content-end top-end];
   overflow: hidden;
   row-gap: 2rem;
   padding-top: 2rem;
