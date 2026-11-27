@@ -26,13 +26,9 @@ afterEach(async () => {
 });
 
 describe("Typing Survival page integration", () => {
-  it("appears in the existing Monkeytype minigames menu", async () => {
+  it("keeps the typing test clear of the minigames launcher", async () => {
     await renderTestPage({ words: ["the", "fox"] });
-    fireEvent.click(screen.getByRole("button", { name: "minigames" }));
-    expect(screen.getByText("Typing Survival")).toBeTruthy();
-    expect(
-      screen.getByRole("link", { name: "play" }).getAttribute("href"),
-    ).toBe("/survival");
+    expect(screen.queryByRole("button", { name: "minigames" })).toBeNull();
   });
   it("starts, pauses, resumes, ends, restarts and returns to a functioning typing test", async () => {
     const root = createRootRoute();

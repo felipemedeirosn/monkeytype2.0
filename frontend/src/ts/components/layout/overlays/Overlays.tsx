@@ -5,7 +5,7 @@ import { showCommandline } from "../../../states/commandline";
 import { getIsScreenshotting } from "../../../states/core";
 import { showModal } from "../../../states/modals";
 import { cn } from "../../../utils/cn";
-import { isDevEnvironment } from "../../../utils/env";
+import { showDevTools } from "../../../utils/env";
 import { Button } from "../../common/Button";
 import { Fa } from "../../common/Fa";
 import { ScrollToTop } from "../footer/ScrollToTop";
@@ -38,11 +38,11 @@ export function Overlays(): JSXElement {
       </button>
       <Banners />
       <Notifications />
-      <MediaQueryDebugger />
       <LoaderBar />
       <FpsCounter />
       <SkillIssueFix />
-      <Show when={isDevEnvironment()}>
+      <Show when={showDevTools}>
+        <MediaQueryDebugger />
         <DevButtons />
       </Show>
     </>

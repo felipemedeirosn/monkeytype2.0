@@ -35,7 +35,16 @@ import {
 } from "../components/layout/overlays/FpsCounter";
 import { applyConfigFromJson } from "../config/lifecycle";
 import { fixSkillIssue } from "../components/layout/overlays/SkillIssueFix";
-import { getLastEventLog } from "../states/test";
+import {
+  activeMinigame,
+  startRace,
+} from "../components/pages/test/minigames/state";
+import { getRoutePage } from "../states/router";
+import {
+  isTestFinished,
+  isTestRestarting,
+  getLastEventLog,
+} from "../states/test";
 
 const adsCommands = buildCommands("ads");
 
@@ -46,6 +55,18 @@ export const commands: CommandsSubgroup = {
     ...ResultScreenCommands,
 
     //test screen
+    {
+      id: "startAnimalRace",
+      display: "Start Animal race",
+      alias: "minigames corrida",
+      fa: { icon: "fa-flag-checkered" },
+      available: () =>
+        getRoutePage() === "test" &&
+        !isTestFinished() &&
+        !isTestRestarting() &&
+        activeMinigame() === null,
+      exec: startRace,
+    },
     ...buildCommands(
       "punctuation",
       "numbers",

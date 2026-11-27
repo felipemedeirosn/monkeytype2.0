@@ -1,9 +1,12 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   cleanupTestPage,
   renderTestPage,
 } from "../../../__harness__/test-page";
+
+// The command palette also imports background uploads, which open IndexedDB.
+vi.mock("../../../../src/ts/utils/file-storage", () => ({ default: {} }));
 
 afterEach(async () => cleanupTestPage());
 
@@ -16,16 +19,12 @@ describe("animal race", () => {
     const { setCurrentLiveStats } =
       await import("../../../../src/ts/states/test");
     const previous = { mode: getConfig.mode, words: getConfig.words };
-    const click = (text: string): void => {
-      const button = [...document.querySelectorAll("button")].find(
-        (candidate) => candidate.textContent?.trim() === text,
-      );
-      if (!button) throw new Error(`Missing button: ${text}`);
-      button.click();
-    };
-
-    click("minigames");
-    click("play");
+    const { commands } = await import("../../../../src/ts/commandline/lists");
+    const command = commands.list.find(
+      (entry) => entry.id === "startAnimalRace",
+    );
+    expect(command).toBeDefined();
+    command?.exec?.({});
     expect(activeMinigame()).toBe("race");
     expect(getConfig.mode).toBe("words");
     expect(getConfig.words).toBe(200);

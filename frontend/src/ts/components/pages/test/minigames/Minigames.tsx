@@ -1,4 +1,4 @@
-import { For, Show, createEffect, createSignal } from "solid-js";
+import { For, Show, createEffect } from "solid-js";
 
 import { getConfig } from "../../../../config/store";
 import {
@@ -10,7 +10,6 @@ import {
 } from "../../../../states/test";
 import { cn } from "../../../../utils/cn";
 import { Button } from "../../../common/Button";
-import { Fa } from "../../../common/Fa";
 import {
   getRaceAnimal,
   getRaceProgress,
@@ -20,12 +19,10 @@ import {
 import {
   activeMinigame,
   forgetRaceForExternalSetting,
-  startRace,
   stopRace,
 } from "./state";
 
 export function Minigames() {
-  const [isMenuOpen, setMenuOpen] = createSignal(false);
   const completedWords = () => Math.min(getActiveWordIndex(), RACE_WORDS);
   const wpm = () => currentLiveStats.wpm ?? 0;
   const animal = () => getRaceAnimal(wpm());
@@ -40,74 +37,27 @@ export function Minigames() {
   });
 
   return (
-    <section
-      class={cn(
-        "mx-auto mb-6 w-full max-w-3xl text-sm",
-        isTestFinished() && "pointer-events-none opacity-0",
-      )}
-      data-ui-element="minigames"
-    >
-      <div
+    <Show when={activeMinigame() === "race"}>
+      <section
         class={cn(
-          "flex flex-wrap items-center justify-center gap-2",
-          isFocusMode() && "pointer-events-none opacity-0",
+          "mx-auto mb-6 w-full max-w-3xl text-sm",
+          isTestFinished() && "pointer-events-none opacity-0",
         )}
+        data-ui-element="minigames"
       >
-        <Button
-          variant="text"
-          text="minigames"
-          fa={{ icon: "fa-gamepad" }}
-          active={activeMinigame() !== null}
-          onClick={() => setMenuOpen(!isMenuOpen())}
-        />
-        <Show when={activeMinigame() === "race"}>
+        <div
+          class={cn(
+            "flex justify-center",
+            isFocusMode() && "pointer-events-none opacity-0",
+          )}
+        >
           <Button
             variant="text"
             text="normal test"
             onClick={stopRace}
             disabled={isTestRestarting()}
           />
-        </Show>
-      </div>
-
-      <Show when={isMenuOpen()}>
-        <div class="mx-auto mt-2 flex w-fit max-w-full flex-wrap items-center justify-center gap-3 rounded-(--roundness) bg-sub-alt px-4 py-2">
-          <span aria-hidden="true">🐌</span>
-          <div>
-            <div class="text-text">Animal race</div>
-            <div class="text-sub">
-              Type 200 words. Evolve as your WPM rises.
-            </div>
-          </div>
-          <Button
-            text={activeMinigame() === "race" ? "selected" : "play"}
-            active={activeMinigame() === "race"}
-            disabled={isTestRestarting() || isTestFinished()}
-            onClick={() => {
-              startRace();
-              setMenuOpen(false);
-            }}
-          />
         </div>
-      </Show>
-
-      <Show when={isMenuOpen()}>
-        <div class="mx-auto mt-2 flex w-fit max-w-full flex-wrap items-center justify-center gap-3 rounded-(--roundness) bg-sub-alt px-4 py-2">
-          <span aria-hidden="true">
-            <Fa icon="fa-crosshairs" />
-          </span>
-          <div>
-            <div class="text-text">Typing Survival</div>
-            <div class="text-sub">
-              Defend the core by typing enemy words. Upgrade weapons and
-              survive.
-            </div>
-          </div>
-          <Button text="play" to="/survival" />
-        </div>
-      </Show>
-
-      <Show when={activeMinigame() === "race"}>
         <div
           class="mt-3 rounded-(--roundness) bg-sub-alt p-4"
           data-ui-element="animalRace"
@@ -167,7 +117,7 @@ export function Minigames() {
             About typing speed data
           </a>
         </div>
-      </Show>
-    </section>
+      </section>
+    </Show>
   );
 }

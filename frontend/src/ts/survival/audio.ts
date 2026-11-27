@@ -138,41 +138,63 @@ function playNoise(
   source.stop(now + noise.duration);
 }
 
-// Four bars in A minor. Render once so the beat stays steady between animation frames.
+// Four bars of breakbeat drums and a syncopated synth riff, rendered once per session.
 function createMusicLoop(audio: AudioContext): AudioBuffer {
   const rate = 22050;
-  const step = Math.round((rate * 60) / 108 / 2);
-  const roots = [45, 41, 48, 43];
-  const melody = [
-    69, 0, 76, 72, 0, 71, 72, 0, 69, 72, 0, 77, 0, 76, 72, 0, 67, 0, 72, 76, 0,
-    79, 76, 0, 71, 74, 0, 79, 0, 74, 71, 67,
-  ];
-  const buffer = audio.createBuffer(1, melody.length * step, rate);
+  const step = Math.round((rate * 60) / (152 * 4));
+  const roots = [38, 38, 34, 36];
+  const riff = [12, 0, 19, 0, 0, 15, 0, 19, 12, 0, 22, 0, 19, 0, 15, 0];
+  const kicks = new Set([0, 6, 8, 11]);
+  const bassSteps = new Set([0, 2, 3, 6, 8, 10, 11, 14]);
+  const buffer = audio.createBuffer(1, roots.length * 16 * step, rate);
   const samples = buffer.getChannelData(0);
-  function note(
-    index: number,
-    midi: number,
-    length: number,
-    volume: number,
-  ): void {
-    const frequency = 440 * 2 ** ((midi - 69) / 12);
-    const count = Math.floor(step * length);
-    for (let i = 0; i < count; i++) {
-      const phase = (2 * Math.PI * frequency * i) / rate;
-      const envelope = Math.min(1, i / 160) * (1 - i / count) ** 2;
-      const offset = index * step + i;
-      samples[offset] =
-        (samples[offset] ?? 0) +
-        volume * envelope * (Math.sin(phase) + 0.22 * Math.sin(phase * 2));
+  const tau = 2 * Math.PI;
+  let prevNoise = 0;
+  for (const [bar, root] of roots.entries()) {
+    const bassHz = 440 * 2 ** ((root - 69) / 12);
+    for (const [beat, interval] of riff.entries()) {
+      const fill = bar === roots.length - 1 && beat >= 13;
+      const leadHz = bassHz * 2 ** ((interval + (fill ? 7 : 0)) / 12);
+      const kick = kicks.has(beat);
+      const snare = beat === 4 || beat === 12 || fill;
+      const hat = beat % 2 === 0 || fill;
+      const bass = bassSteps.has(beat);
+      const offset = (bar * 16 + beat) * step;
+      for (let i = 0; i < step; i++) {
+        const t = i / rate;
+        const edge = Math.min(1, i / 30, (step - 1 - i) / 100);
+        const noise = Math.random() * 2 - 1;
+        const high = (noise - prevNoise) * 0.5;
+        prevNoise = noise;
+        const bassPhase = tau * bassHz * t;
+        const leadPhase = tau * leadHz * t;
+        const kickDrum = kick
+          ? 0.16 *
+            Math.exp(-24 * t) *
+            Math.sin(tau * (48 * t + 2.5 * (1 - Math.exp(-42 * t))))
+          : 0;
+        const snareDrum = snare
+          ? 0.095 * Math.exp(-36 * t) * (high + 0.55 * Math.sin(tau * 180 * t))
+          : 0;
+        const hiHat = hat
+          ? 0.05 * Math.exp(-(beat % 4 === 2 ? 45 : 120) * t) * high
+          : 0;
+        const lowSynth = bass
+          ? 0.085 *
+            Math.exp(-14 * t) *
+            (Math.sin(bassPhase) + 0.3 * Math.sin(3 * bassPhase))
+          : 0;
+        const lead =
+          interval > 0 || fill
+            ? 0.053 *
+              Math.exp(-22 * t) *
+              (Math.sin(leadPhase) + 0.35 * Math.sin(2 * leadPhase))
+            : 0;
+        samples[offset + i] =
+          edge * (kickDrum + snareDrum + hiHat + lowSynth + lead);
+      }
     }
   }
-  melody.forEach((pitch, index) => {
-    if (pitch > 0) note(index, pitch, 0.88, 0.075);
-    if (index % 2 === 0) {
-      const root = roots[Math.floor(index / 8)] ?? 45;
-      note(index, index % 8 === 6 ? root + 7 : root, 1.65, 0.11);
-    }
-  });
   return buffer;
 }
 

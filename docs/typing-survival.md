@@ -1,6 +1,6 @@
 # Typing Survival
 
-Modo independente do teste de digitação, dentro do Monkeytype 2.0: na tela inicial, abra **minigames → Typing Survival → play**. Também há um botão **survival** no cabeçalho e a rota `/survival`.
+Abra **survival** no cabeçalho ou acesse `/survival`. Para a corrida de animais, abra a paleta de comandos do teste de digitação e procure **Start Animal race**.
 
 ## Executar no Windows
 
@@ -17,7 +17,7 @@ Se faltar `node_modules`, instale as dependências seguindo o setup do repositó
 
 ## Jogar
 
-Durante a partida, a arena se ajusta à área visível acima do campo de digitação, inclusive com o teclado virtual aberto. O primeiro nível exige 120 XP e o custo aumenta 25% por nível. A opção **Música de fundo** controla a trilha eletrônica separadamente dos tiros e impactos. A trilha pausa durante as escolhas de melhoria e ao interromper a partida.
+Durante a partida, a arena se ajusta à área visível acima do campo de digitação, inclusive com o teclado virtual aberto. O primeiro nível exige 120 XP e o custo aumenta 25% por nível. A opção **Música de fundo** controla a trilha de ação a 152 BPM, com bateria eletrônica e baixo sincopado, separadamente dos tiros e impactos. A trilha pausa durante as escolhas de melhoria e ao interromper a partida.
 
 Selecione sobrevivência (chefe aos 10 minutos), infinito ou treinamento sem morte. Configure dificuldade, português brasileiro/inglês, vocabulário comum/1k, comprimentos e pesos de palavras curtas/médias/longas. Inicie e digite no campo abaixo da arena. Backspace corrige; Esc cancela a palavra e, sem seleção, pausa. Mudar o foco ou a aba pausa a simulação. Retome pelo botão. Reiniciar não recarrega a página.
 
@@ -56,7 +56,7 @@ Palavras não eliminam inimigos diretamente. A rajada inicial causa 40 de dano t
 
 `frontend/src/ts/components/pages/survival/SurvivalPage.tsx` integra menus Solid, HUD, arsenal, resultados e ciclo de vida. A rota é carregada sob demanda; entidades não são componentes DOM. A simulação roda em subpassos de até 1/60 s, com recuperação máxima de 100 ms por frame. O HUD atualiza a 10 Hz; a entrada atualiza imediatamente. Canvas usa mundo de 1000×600, redimensionamento e DPR limitado a 2.
 
-Integração em `components/pages/test/minigames/Minigames.tsx` (entrada no menu do teste tradicional), `router/routes.ts` (página própria com carregamento sob demanda), `components/layout/header/Nav.tsx` (atalho no cabeçalho) e regra de rewrite em `frontend/firebase.json` (abrir `/survival` diretamente). A saída usa o botão **Teste de digitação**, que volta à rota `/`. Não modifica resultados, configuração, contas ou banco de dados do teste tradicional. Os dicionários vêm de `getLanguage`, reaproveitando os JSON existentes.
+Integração em `router/routes.ts` (página própria com carregamento sob demanda), `components/layout/header/Nav.tsx` (atalho no cabeçalho) e regra de rewrite em `frontend/firebase.json` (abrir `/survival` diretamente). A saída usa o botão **Teste de digitação**, que volta à rota `/`. Não modifica resultados, configuração, contas ou banco de dados do teste tradicional. Os dicionários vêm de `getLanguage`, reaproveitando os JSON existentes.
 
 Persistência: chave `monkeytype.typing-survival.v1`. Saves inválidos retornam ao padrão; falhas de gravação são informadas. Partidas em andamento não são salvas; sair da rota encerra e contabiliza a partida uma vez. Não há sincronização de conta ou ranking online.
 
@@ -85,7 +85,7 @@ Formatação na raiz: `npx oxfmt frontend/src/ts/survival frontend/src/ts/compon
 
 A verificação global `pnpm oxlint --type-aware --type-check --format agent .` também inclui Storybook. Neste checkout, ela encontra dependências ausentes nessa área (`storybook-solidjs-vite`, addons de Storybook e `@vitest/browser-playwright`), em arquivos não modificados por esta implementação. A verificação dos arquivos do modo e do código de aplicação é executada separadamente.
 
-O teste de página verifica a entrada pelo menu **minigames**, monta a UI real, inicia, pausa, retoma, encerra, reinicia, desmonta, verifica a parada do loop e monta o teste tradicional para digitar novamente. Canvas é substituído nesse teste: ele não comprova a aparência pintada. O script de balanceamento usa seed 42, dicionário português de 1k palavras e um bot sem erros, com preferência por drones/auxiliares; não representa jogadores humanos nem prova equilíbrio de todas as armas.
+O teste de página verifica a ausência do antigo botão **minigames**, monta a UI real, inicia, pausa, retoma, encerra, reinicia, desmonta, verifica a parada do loop e monta o teste tradicional para digitar novamente. Canvas é substituído nesse teste: ele não comprova a aparência pintada. O script de balanceamento usa seed 42, dicionário português de 1k palavras e um bot sem erros, com preferência por drones/auxiliares; não representa jogadores humanos nem prova equilíbrio de todas as armas.
 
 Limitações da verificação neste ambiente: navegador sem conexão disponível, portanto inspeção visual pendente. O build de produção requer `RECAPTCHA_SITE_KEY`, ausente no ambiente; o build de desenvolvimento pode ser executado sem essa chave. Avisos existentes de Browserslist/Sass e tamanho dos chunks não são específicos deste modo. Layout em telas estreitas, sons e sensação de impacto precisam de playtest real antes de considerar o acabamento aprovado.
 
