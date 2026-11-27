@@ -1,3 +1,4 @@
+import { screen, within } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -8,6 +9,31 @@ import {
 afterEach(async () => cleanupTestPage());
 
 describe("TestPage", () => {
+  it("offers timed tests above the words without a central restart button", async () => {
+    const page = await renderTestPage({ words: ["the", "fox"] });
+    const durations = within(
+      screen.getByRole("group", { name: "Duração do teste" }),
+    );
+    expect(
+      durations
+        .getAllByRole("button")
+        .map((button) => button.textContent?.trim()),
+    ).toEqual(["15", "30", "60", "120", ""]);
+    expect(
+      durations.getByRole("button", { name: "Tempo personalizado" }),
+    ).toBeDefined();
+    expect(
+      document.querySelector(
+        '#typingTest [data-ui-element="restartTestButton"]',
+      ),
+    ).toBeNull();
+    const minute = durations.getByRole("button", { name: "60 segundos" });
+    minute.click();
+    for (let i = 0; i < 50; i++) await page.frame();
+    expect(minute.getAttribute("aria-pressed")).toBe("true");
+    expect(page.phase()).toBe("ready");
+  });
+
   it("mounts a ready test showing the words", async () => {
     const page = await renderTestPage({ words: ["the", "fox"] });
 

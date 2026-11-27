@@ -1366,21 +1366,6 @@ const debouncedZipfCheck = debounce(250, async () => {
   }
 });
 
-export function onRestartButtonClick(): void {
-  if (isResultCalculating()) return;
-  if (
-    isTestActive() &&
-    Config.repeatQuotes === "typing" &&
-    Config.mode === "quote"
-  ) {
-    void restartTest({
-      withSameWordset: true,
-    });
-  } else {
-    void restartTest();
-  }
-}
-
 export function repeatTest(): void {
   if (Config.mode === "zen") {
     showNoticeNotification("Repeat test disabled in zen mode");

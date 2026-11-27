@@ -7,7 +7,6 @@ import { listenForModifierKeys } from "../../../states/modifiers";
 import { listenForMonkeyKeys } from "../../../states/monkey";
 import { isResultShown } from "../../../states/result";
 import {
-  isFocusMode,
   getLayoutfluidTimerText,
   isLayoutfluidTimerVisible,
   isResultLoading,
@@ -25,7 +24,6 @@ import * as Funbox from "../../../test/funbox/funbox";
 import * as PaceCaret from "../../../test/pace-caret";
 import {
   leaveTestPage,
-  onRestartButtonClick,
   restartTest,
   restartIfNotStarted,
 } from "../../../test/test-logic";
@@ -34,7 +32,6 @@ import { cn } from "../../../utils/cn";
 import { ElementWithUtils } from "../../../utils/dom";
 import * as Misc from "../../../utils/misc";
 import { canQuickRestart } from "../../../utils/quick-restart";
-import { Button } from "../../common/Button";
 import { LoadingCircle } from "../../common/LoadingCircle";
 import { CapsWarning } from "./CapsWarning";
 import { CompositionDisplay } from "./CompositionDisplay";
@@ -51,6 +48,7 @@ import { Monkey } from "./Monkey";
 import { OutOfFocusWarning } from "./OutOfFocusWarning";
 import { Premid } from "./Premid";
 import { TestResult } from "./result/TestResult";
+import { TestConfig } from "./TestConfig";
 import { TestInitFailed } from "./TestInitFailed";
 import { Words, wordsModeClasses } from "./Words";
 import { WordsInput } from "./WordsInput";
@@ -173,6 +171,7 @@ export function TestPage(): JSXElement {
 
   return (
     <>
+      <TestConfig />
       <Minigames />
 
       <div
@@ -247,26 +246,6 @@ export function TestPage(): JSXElement {
           <Monkey />
         </div>
 
-        <Button
-          variant="text"
-          dataset={{ "data-ui-element": "restartTestButton" }}
-          class={cn(
-            "mx-auto mt-4 w-max px-8 py-4 text-base transition-opacity",
-            "focus:opacity-100 focus:transition-none",
-            getConfig.quickRestart !== "off" && "hidden",
-            "pointer-coarse:block", //always show the button if using a pointer-coarse device
-            isFocusMode() && "opacity-0", //always hide if we are focused
-          )}
-          balloon={{
-            text: "Restart Test",
-            position: "down",
-          }}
-          fa={{
-            icon: "fa-redo-alt",
-            fixedWidth: true,
-          }}
-          onClick={onRestartButtonClick}
-        />
         <div>
           <LiveStatsTextBottom />
         </div>
