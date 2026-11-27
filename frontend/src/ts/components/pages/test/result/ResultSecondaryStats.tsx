@@ -48,11 +48,24 @@ export function ResultSecondaryStats(props: Props): JSXElement {
   const format = () => getFormatting();
   const decimals = () => getConfig.alwaysShowDecimalPlaces;
 
-  const keyConsistencyBalloon = (): string =>
-    format().percentage(props.result.keyConsistency, {
-      showDecimalPlaces: true,
-      suffix: " key",
-    });
+  const keyConsistency = (): number | undefined => {
+    const value: unknown = props.result.keyConsistency;
+    return typeof value === "number" && Number.isFinite(value)
+      ? value
+      : undefined;
+  };
+
+  const keyConsistencyText = (): string => {
+    const value = keyConsistency();
+    return value === undefined ? "unavailable" : format().percentage(value);
+  };
+
+  const keyConsistencyBalloon = (): string => {
+    const value = keyConsistency();
+    return value === undefined
+      ? "Key consistency unavailable"
+      : `Key consistency: ${format().percentage(value, { showDecimalPlaces: true })}`;
+  };
 
   const afkPercent = (): number =>
     roundTo2((props.result.afkDuration / props.result.testDuration) * 100 || 0);
@@ -78,10 +91,7 @@ export function ResultSecondaryStats(props: Props): JSXElement {
   return (
     <div
       class={cn(
-        "mb-4 grid grid-flow-col items-start justify-between gap-2 gap-x-8 md:col-span-2",
-        "max-lg:grid-cols-[repeat(3,max-content)] max-lg:grid-rows-[1fr_1fr]",
-        "max-md:grid-cols-2 max-md:grid-rows-[1fr_1fr_1fr] max-md:justify-items-start max-md:gap-4",
-        "max-xs:grid-flow-row max-xs:grid-cols-1 max-xs:grid-rows-none",
+        "mb-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] items-start gap-x-5 gap-y-3 md:col-span-2",
       )}
     >
       <div data-ui-element="resultStat">
@@ -106,7 +116,7 @@ export function ResultSecondaryStats(props: Props): JSXElement {
         <div class="text-sub">raw</div>
         <Balloon
           data-ui-element="resultStatValue"
-          class={cn("text-[2em] leading-[1em] text-main", mobileBalloonClass)}
+          class={cn("text-[1.5em] leading-tight text-main", mobileBalloonClass)}
           text={speedBalloon(props.result.rawWpm)}
         >
           {format().typingSpeed(props.result.rawWpm)}
@@ -116,7 +126,7 @@ export function ResultSecondaryStats(props: Props): JSXElement {
         <div class="text-sub">characters</div>
         <Balloon
           data-ui-element="resultStatValue"
-          class={cn("text-[2em] leading-[1em] text-main", mobileBalloonClass)}
+          class={cn("text-[1.5em] leading-tight text-main", mobileBalloonClass)}
           text={"correct\nincorrect\nextra\nmissed"}
           break
         >
@@ -128,17 +138,21 @@ export function ResultSecondaryStats(props: Props): JSXElement {
         <div class="text-sub">key consistency</div>
         <Balloon
           data-ui-element="resultStatValue"
-          class={cn("text-[2em] leading-[1em] text-main", mobileBalloonClass)}
+          class={cn(
+            "text-[1.5em] leading-tight",
+            keyConsistency() === undefined ? "text-sub" : "text-main",
+            mobileBalloonClass,
+          )}
           text={keyConsistencyBalloon()}
         >
-          {format().percentage(props.result.keyConsistency)}
+          {keyConsistencyText()}
         </Balloon>
       </div>
       <div data-ui-element="resultStat">
         <div class="text-sub">time</div>
         <Balloon
           data-ui-element="resultStatValue"
-          class={cn("text-[2em] leading-[1em] text-main", mobileBalloonClass)}
+          class={cn("text-[1.5em] leading-tight text-main", mobileBalloonClass)}
           text={timeBalloon()}
         >
           <div>{timeText()}</div>
@@ -170,7 +184,7 @@ export function ResultSecondaryStats(props: Props): JSXElement {
             data-ui-element="resultStatValue"
             text="Show daily leaderboard"
             class={cn(
-              "block text-[2em] leading-[1em] text-main",
+              "block text-[1.5em] leading-tight text-main",
               mobileBalloonClass,
             )}
           >

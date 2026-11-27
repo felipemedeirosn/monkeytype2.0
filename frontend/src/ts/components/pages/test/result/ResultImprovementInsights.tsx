@@ -8,13 +8,8 @@ import {
   getWordIndexesForSecond,
 } from "../../../../test/events/stats";
 import { EventLog } from "../../../../test/events/types";
-import {
-  buildWordsHistory,
-  isWordsHistoryOpen,
-  toggleResultWords,
-} from "../../../../test/words-history";
+import { buildWordsHistory } from "../../../../test/words-history";
 import { get as getTypingSpeedUnit } from "../../../../utils/typing-speed-units";
-import { Button } from "../../../common/Button";
 
 type Props = {
   result: CompletedResult;
@@ -27,13 +22,15 @@ type IntervalInsight = {
   words: string[];
 };
 
+type InsightCardData = {
+  headline: string | undefined;
+  status: string | undefined;
+  words: string[];
+};
+
 type Analysis = {
-  lowestPace: IntervalInsight | undefined;
-  paceVaries: boolean;
-  hasEnoughPaceData: boolean;
-  highestErrors: IntervalInsight[];
-  errorCount: number;
-  repeatedErrorWords: [string, number][];
+  pace: InsightCardData;
+  errors: InsightCardData;
 };
 
 export function ResultImprovementInsights(props: Props): JSXElement {
@@ -41,120 +38,81 @@ export function ResultImprovementInsights(props: Props): JSXElement {
     buildAnalysis(props.result, props.eventLog),
   );
 
-  const formatPace = (wpm: number): string => {
-    const unit = getTypingSpeedUnit(getConfig.typingSpeedUnit);
-    return getFormatting().typingSpeed(unit.fromWpm(wpm));
-  };
-
   return (
-    <section class="mb-4 border-l-2 border-sub pl-4 md:col-span-2">
-      <div class="mb-2 text-sub">Practice insights</div>
+    <section
+      aria-labelledby="practice-insights-title"
+      class="mb-4 md:col-span-2"
+    >
+      <h2 id="practice-insights-title" class="mb-3 text-base text-sub">
+        Practice insights
+      </h2>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <InsightCard
+          headingId="practice-insight-pace"
+          title="Pace"
+          headline={analysis().pace.headline}
+          status={analysis().pace.status}
+          words={analysis().pace.words}
+        />
+        <InsightCard
+          headingId="practice-insight-errors"
+          title="Errors"
+          headline={analysis().errors.headline}
+          status={analysis().errors.status}
+          words={analysis().errors.words}
+        />
+      </div>
+    </section>
+  );
+}
+
+function formatPace(wpm: number): string {
+  const unit = getTypingSpeedUnit(getConfig.typingSpeedUnit);
+  return getFormatting().typingSpeed(unit.fromWpm(wpm));
+}
+
+function InsightCard(props: {
+  headingId: string;
+  title: "Pace" | "Errors";
+  headline: string | undefined;
+  status: string | undefined;
+  words: string[];
+}): JSXElement {
+  return (
+    <section
+      aria-labelledby={props.headingId}
+      class="grid content-start gap-2 rounded border border-sub/30 bg-sub-alt/20 p-3 sm:p-4"
+    >
+      <h3 id={props.headingId} class="text-sm text-sub">
+        {props.title}
+      </h3>
       <Show
-        when={analysis()}
+        when={props.headline}
         fallback={
-          <p class="text-sub">
-            Not enough data in this test to identify a reliable pattern.
+          <p role="status" class="text-sub">
+            {props.status}
           </p>
         }
       >
-        {(data) => (
-          <div class="grid gap-2 text-sm text-sub">
-            <Show when={data().paceVaries ? data().lowestPace : undefined}>
-              {(lowestPace) => (
-                <p>
-                  Lowest nonzero pace: {formatPace(lowestPace().value)}
-                  {" at second "}
-                  {lowestPace().second + 1}
-                  <Words words={lowestPace().words} />
-                </p>
-              )}
-            </Show>
-            <Show
-              when={!data().hasEnoughPaceData}
-              fallback={
-                <Show when={!data().paceVaries}>
-                  <p>
-                    No clear pace variation stood out in the available
-                    intervals.
-                  </p>
-                </Show>
-              }
-            >
-              <p>Not enough pace data to compare intervals.</p>
-            </Show>
-            <Show
-              when={data().highestErrors.length > 0}
-              fallback={
-                <p>
-                  No insertion errors were recorded in the available intervals.
-                </p>
-              }
-            >
-              <p>
-                Highest error count: {data().errorCount} at{" "}
-                {data()
-                  .highestErrors.slice(0, 3)
-                  .map((interval) => `second ${interval.second + 1}`)
-                  .join(", ")}
-                {data().highestErrors.length > 3
-                  ? ` and ${data().highestErrors.length - 3} more intervals`
-                  : ""}
-                <Words
-                  label="Words in the first listed interval"
-                  words={data().highestErrors[0]?.words ?? []}
-                />
-              </p>
-            </Show>
-            <Show when={data().repeatedErrorWords.length > 0}>
-              <p>
-                Words with the most incorrect entries:{" "}
-                {data()
-                  .repeatedErrorWords.map(
-                    ([word, count]) => `${word} (${count})`,
-                  )
-                  .join(", ")}
-              </p>
-            </Show>
-          </div>
-        )}
+        {(headline) => <p class="text-main">{headline()}</p>}
       </Show>
-      <Show when={!isWordsHistoryOpen()}>
-        <Button
-          variant="text"
-          class="mt-2 px-0 text-sm text-sub"
-          text="Review input history"
-          onClick={() => toggleResultWords()}
-        />
+      <Show when={props.words.length > 0}>
+        <p class="text-sm text-sub">{props.words.join(", ")}</p>
       </Show>
     </section>
   );
 }
 
-function Words(props: { words: string[]; label?: string }): JSXElement {
-  return (
-    <Show when={props.words.length > 0}>
-      {` — ${props.label ?? "Words in this interval"}: `}
-      {props.words.join(", ")}
-    </Show>
-  );
-}
-
-function buildAnalysis(
-  result: CompletedResult,
-  eventLog: EventLog,
-): Analysis | undefined {
+function buildAnalysis(result: CompletedResult, eventLog: EventLog): Analysis {
   const chartData = result.chartData;
-  if (chartData === "toolong") return undefined;
-
-  const { wpm, err } = chartData;
-  if (
-    wpm.length < 3 ||
-    wpm.length !== err.length ||
-    !wpm.every((value) => Number.isFinite(value) && value >= 0) ||
-    !err.every((value) => Number.isFinite(value) && value >= 0)
-  ) {
-    return undefined;
-  }
+  const wpm = chartData === "toolong" ? [] : chartData.wpm;
+  const err = chartData === "toolong" ? [] : chartData.err;
+  const validPaceData =
+    wpm.length >= 3 &&
+    wpm.every((value) => Number.isFinite(value) && value >= 0);
+  const validErrorData =
+    err.length >= 3 &&
+    err.every((value) => Number.isFinite(value) && value >= 0);
 
   const wordsHistory = buildWordsHistory(eventLog);
   const wordsAtSecond = (second: number): string[] =>
@@ -164,50 +122,90 @@ function buildAnalysis(
       .filter((word, index, words) => words.indexOf(word) === index)
       .slice(0, 3);
 
-  const paceSamples = wpm
+  const paceSamples = (validPaceData ? wpm : [])
     .map((value, second) => ({ value, second }))
     .filter((sample) => sample.value > 0);
-  let lowestPace: IntervalInsight | undefined;
   const paceVaries =
     new Set(paceSamples.map((sample) => sample.value)).size > 1;
-  if (paceSamples.length >= 3) {
-    const lowestSample = paceSamples.reduce((lowest, sample) =>
-      sample.value < lowest.value ? sample : lowest,
-    );
-    lowestPace = {
-      second: lowestSample.second,
-      value: lowestSample.value,
-      words: wordsAtSecond(lowestSample.second),
-    };
-  }
+  const lowestSample =
+    paceSamples.length >= 3
+      ? paceSamples.reduce((lowest, sample) =>
+          sample.value < lowest.value ? sample : lowest,
+        )
+      : undefined;
 
-  const errorCount = err.reduce(
+  const errorCount = (validErrorData ? err : []).reduce(
     (highest, value) => Math.max(highest, value),
     0,
   );
-  const highestErrorSeconds =
-    errorCount > 0
+  const highestErrors: IntervalInsight[] =
+    validErrorData && errorCount > 0
       ? err
           .map((value, second) => ({ value, second }))
           .filter((sample) => sample.value === errorCount)
+          .map(({ second, value }) => ({
+            second,
+            value,
+            words: wordsAtSecond(second),
+          }))
       : [];
-
-  const highestErrors = highestErrorSeconds.map(({ second, value }) => ({
-    second,
-    value,
-    words: wordsAtSecond(second),
-  }));
   const repeatedErrorWords = Object.entries(getMissedWords(eventLog))
     .filter(([, count]) => count > 0)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3);
 
-  return {
-    lowestPace,
-    paceVaries,
-    hasEnoughPaceData: paceSamples.length >= 3,
-    highestErrors,
-    errorCount,
-    repeatedErrorWords,
-  };
+  let pace: InsightCardData;
+  if (!validPaceData || lowestSample === undefined) {
+    pace = {
+      headline: undefined,
+      status: "Not enough pace data to compare intervals.",
+      words: [],
+    };
+  } else if (!paceVaries) {
+    pace = {
+      headline: undefined,
+      status: "No clear pace variation stood out in the available intervals.",
+      words: [],
+    };
+  } else {
+    const unit = getConfig.typingSpeedUnit;
+    pace = {
+      headline: `${formatPace(lowestSample.value)} ${unit} · second ${lowestSample.second + 1}`,
+      status: undefined,
+      words: wordsAtSecond(lowestSample.second),
+    };
+  }
+
+  let errors: InsightCardData;
+  if (!validErrorData) {
+    errors = {
+      headline: undefined,
+      status: "Not enough error data to compare intervals.",
+      words: repeatedErrorWords.map(([word]) => word),
+    };
+  } else if (highestErrors.length === 0) {
+    errors = {
+      headline: undefined,
+      status: "No errors recorded in the available intervals.",
+      words: [],
+    };
+  } else {
+    const intervals = highestErrors.map((interval) => interval.second + 1);
+    const intervalLabel =
+      intervals.length === 1
+        ? `second ${intervals[0]}`
+        : `seconds ${intervals.slice(0, 3).join(", ")}${intervals.length > 3 ? ` + ${intervals.length - 3} more` : ""}`;
+    const associatedWords = [
+      ...highestErrors.flatMap((interval) => interval.words),
+      ...repeatedErrorWords.map(([word]) => word),
+    ].filter((word, index, words) => words.indexOf(word) === index);
+
+    errors = {
+      headline: `${errorCount} ${errorCount === 1 ? "error" : "errors"} · ${intervalLabel}`,
+      status: undefined,
+      words: associatedWords.slice(0, 3),
+    };
+  }
+
+  return { pace, errors };
 }

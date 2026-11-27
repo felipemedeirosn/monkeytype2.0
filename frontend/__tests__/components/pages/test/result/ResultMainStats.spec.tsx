@@ -17,7 +17,20 @@ vi.mock("../../../../../src/ts/test/events/stats", () => ({
   getAccuracy: () => ({ correct: 10, incorrect: 1 }),
 }));
 vi.mock("../../../../../src/ts/components/common/Balloon", () => ({
-  Balloon: (props: { children: ReactNode }) => <div>{props.children}</div>,
+  Balloon: (props: {
+    children: ReactNode;
+    text?: string;
+    "data-ui-element"?: string;
+    class?: string;
+  }) => (
+    <div
+      aria-label={props.text}
+      class={props.class}
+      data-ui-element={props["data-ui-element"]}
+    >
+      {props.children}
+    </div>
+  ),
 }));
 vi.mock("../../../../../src/ts/components/common/anime", () => ({
   AnimeShow: () => null,
@@ -26,8 +39,16 @@ vi.mock("../../../../../src/ts/components/common/anime", () => ({
 import { ResultMainStats } from "../../../../../src/ts/components/pages/test/result/ResultMainStats";
 import { CompletedResult } from "../../../../../src/ts/states/test";
 
-const result = (consistency: number | undefined): CompletedResult =>
-  ({ wpm: 72, acc: 96, consistency }) as unknown as CompletedResult;
+const result = (
+  consistency: unknown,
+  keyConsistency: unknown = 75,
+): CompletedResult =>
+  ({
+    wpm: 72,
+    acc: 96,
+    consistency,
+    keyConsistency,
+  }) as unknown as CompletedResult;
 
 describe("ResultMainStats", () => {
   it("shows speed, accuracy, and consistency with units", () => {
@@ -43,11 +64,29 @@ describe("ResultMainStats", () => {
     expect(getByText("84%")).toBeInTheDocument();
   });
 
-  it("shows an unavailable fallback when consistency is undefined", () => {
-    const { getByText } = render(() => (
-      <ResultMainStats result={result(undefined)} eventLog={{} as never} />
+  it.each([undefined, null, Number.NaN, Number.POSITIVE_INFINITY])(
+    "keeps the consistency label and reports unavailable for %s",
+    (consistency) => {
+      const { getByText } = render(() => (
+        <ResultMainStats result={result(consistency)} eventLog={{} as never} />
+      ));
+
+      const label = getByText("consistency");
+      expect(label.parentElement?.parentElement).toHaveTextContent(
+        "unavailable",
+      );
+      expect(getByText("unavailable")).toBeInTheDocument();
+    },
+  );
+
+  it("explains overall and per-key consistency in the tooltip", () => {
+    const { getByLabelText } = render(() => (
+      <ResultMainStats result={result(84, 75)} eventLog={{} as never} />
     ));
 
-    expect(getByText("unavailable")).toBeInTheDocument();
+    expect(getByLabelText(/Overall consistency/)).toHaveAttribute(
+      "aria-label",
+      "Overall consistency\nKey consistency: 75%",
+    );
   });
 });

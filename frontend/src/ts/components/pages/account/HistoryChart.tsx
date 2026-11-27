@@ -35,7 +35,11 @@ export function HistoryChart(props: {
   );
   const acc = createMemo(() => props.results.map((it) => it.acc));
   const consistency = createMemo(() =>
-    props.results.map((it) => it.consistency ?? null),
+    props.results.map((it) =>
+      typeof it.consistency === "number" && Number.isFinite(it.consistency)
+        ? it.consistency
+        : null,
+    ),
   );
 
   const toggleAccountChart = (pos: number): (() => void) => {
@@ -246,7 +250,7 @@ export function HistoryChart(props: {
                 display: true,
                 title: {
                   display: true,
-                  text: "Accuracy",
+                  text: "Accuracy / Consistency (%)",
                 },
                 grid: {
                   display: false,
@@ -288,9 +292,10 @@ export function HistoryChart(props: {
                     if (result === undefined) return "unknown";
 
                     if (tooltipItem.datasetIndex === 7) {
-                      return result.consistency === undefined
-                        ? "consistency: unavailable"
-                        : `consistency: ${formatAccuracy(result.consistency)}`;
+                      return typeof result.consistency === "number" &&
+                        Number.isFinite(result.consistency)
+                        ? `consistency: ${formatAccuracy(result.consistency)}`
+                        : "consistency: unavailable";
                     }
 
                     if (tooltipItem.datasetIndex === 2) {
@@ -343,9 +348,9 @@ export function HistoryChart(props: {
           }}
         />
       </div>
-      <div class="grid grid-cols-1 items-center lg:grid-cols-[1fr_30rem]">
+      <div class="grid grid-cols-1 items-center gap-3 lg:grid-cols-[1fr_30rem]">
         <Trend results={props.results} />
-        <div class="grid grid-cols-4 gap-2 text-em-xs max-[475px]:grid-cols-2">
+        <div class="grid grid-cols-2 items-center gap-2 text-em-xs sm:grid-cols-3 lg:grid-cols-5">
           <Button
             fa={{ icon: "fa-tachometer-alt", fixedWidth: true }}
             text="Speed"
@@ -370,6 +375,13 @@ export function HistoryChart(props: {
             onClick={toggleAccountChart(3)}
             active={getConfig.accountChart[3] === "on"}
           />
+          <span
+            class="flex items-center justify-center gap-2 text-sub"
+            aria-label="Consistency series"
+          >
+            <span class="size-2 rotate-45 bg-text" aria-hidden="true"></span>
+            Consistency
+          </span>
         </div>
       </div>
     </>

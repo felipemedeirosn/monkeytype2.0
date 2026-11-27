@@ -30,12 +30,13 @@ export function ResultMainStats(props: Props): JSXElement {
       ? value
       : undefined;
   };
-  const consistencyBalloon = (): string | undefined => {
-    if (consistency() === undefined) return "Consistency unavailable";
+  const consistencyBalloon = (): string => {
+    if (consistency() === undefined) return "Overall consistency unavailable";
     const value = props.result.keyConsistency;
-    return typeof value === "number" && Number.isFinite(value)
-      ? format().percentage(value, { showDecimalPlaces: true, suffix: " key" })
-      : undefined;
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      return "Overall consistency";
+    }
+    return `Overall consistency\nKey consistency: ${format().percentage(value, { showDecimalPlaces: true })}`;
   };
   const consistencyText = (): string => {
     const value = consistency();
@@ -58,29 +59,29 @@ export function ResultMainStats(props: Props): JSXElement {
   return (
     <div
       class={cn(
-        "grid items-center justify-center gap-2",
+        "grid items-center justify-center gap-x-2 gap-y-3",
         "sm:grid-cols-3 sm:justify-items-center",
-        "md:grid-cols-1 md:justify-items-start",
+        "xl:grid-cols-1 xl:justify-items-start",
       )}
     >
       <div class="text-[2rem]" data-ui-element="resultStat">
-        <div class="flex items-center leading-[0.5em] text-sub">
+        <div class="flex items-center text-sm leading-normal text-sub">
           <div>{unit()}</div>
           <Crown />
         </div>
         <Balloon
           data-ui-element="resultStatValue"
-          class="text-[2em] text-main"
+          class="text-[1.75em] leading-none text-main"
           text={speedBalloon(props.result.wpm)}
         >
           {speedText(props.result.wpm)}
         </Balloon>
       </div>
       <div class="text-[2rem]" data-ui-element="resultStat">
-        <div class="leading-[0.5em] text-sub">acc</div>
+        <div class="text-sm leading-normal text-sub">acc</div>
         <Balloon
           data-ui-element="resultStatValue"
-          class="text-[2em] text-main"
+          class="text-[1.75em] leading-none text-main"
           text={accBalloon()}
           break
         >
@@ -90,10 +91,13 @@ export function ResultMainStats(props: Props): JSXElement {
         </Balloon>
       </div>
       <div class="text-[2rem]" data-ui-element="resultStat">
-        <div class="leading-[0.5em] text-sub">consistency</div>
+        <div class="text-sm leading-normal text-sub">consistency</div>
         <Balloon
           data-ui-element="resultStatValue"
-          class="text-[2em] text-main"
+          class={cn("text-[1.75em] leading-none", {
+            "text-main": consistency() !== undefined,
+            "text-sub": consistency() === undefined,
+          })}
           text={consistencyBalloon()}
         >
           {consistencyText()}

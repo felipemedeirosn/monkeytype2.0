@@ -228,8 +228,14 @@ function normalizeResult(
     result.tags = result.tags.filter((tagId) => knownTagIds.has(tagId));
   }
   result.isPb ??= false;
+  const consistency =
+    typeof result.consistency === "number" &&
+    Number.isFinite(result.consistency)
+      ? result.consistency
+      : undefined;
   return {
     ...result,
+    consistency,
     timeTyping: calcTimeTyping(result),
     words: Math.round((result.wpm / 60) * result.testDuration),
     dayTimestamp: resultDate.getTime(),

@@ -84,7 +84,11 @@ export function TestResult(): JSXElement {
         {(test) => (
           <div id="resultScreenshotTarget">
             <Show when={!getGlarsesMode()}>
-              <div class={cn("mb-4 grid gap-4 md:grid-cols-[auto_1fr]")}>
+              <div
+                class={cn(
+                  "mb-4 grid gap-4 xl:grid-cols-[minmax(14rem,0.7fr)_minmax(0,1.3fr)]",
+                )}
+              >
                 <ResultMainStats
                   result={test().result}
                   eventLog={test().eventLog}

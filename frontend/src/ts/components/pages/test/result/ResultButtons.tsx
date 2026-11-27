@@ -66,7 +66,7 @@ export function ResultButtons(props: { glarses: boolean }): JSXElement {
         <Show when={!props.glarses}>
           <ResultButton
             id="showWordHistoryButton"
-            text="Toggle words history"
+            text="Review input history"
             fa={{ icon: "fa-align-left" }}
             onClick={() => toggleResultWords()}
           />
