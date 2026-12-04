@@ -1,5 +1,5 @@
 import { Mode } from "@monkeytype/schemas/shared";
-import { createMemo, createSignal, JSXElement, Show } from "solid-js";
+import { createMemo, createSignal, For, JSXElement, Show } from "solid-js";
 
 import {
   createResultsQueryState,
@@ -61,77 +61,81 @@ export function AccountPage(): JSXElement {
 
       <Filters filters={filters} onChangeFilters={setFilters} />
 
-      <Show
-        when={resultsQuery()?.length > 0}
-        fallback={
-          <div class="grid h-150 place-items-center">
-            <div>No data found. Check your filters.</div>
-          </div>
-        }
-      >
-        <>
-          <Charts
-            filters={filters}
-            queryState={queryState}
-            onHistoryChartClick={({ index, _id }) => {
-              const newLimit = Math.ceil(index / 10) * 10;
-              if (limit() < newLimit) {
-                setLimit(newLimit);
-              }
-              setSelectedResultId(_id);
-              requestScrollToSelectedResult();
-            }}
-          />
-          <TestStats queryState={queryState} />
-
-          <div class="grid grid-cols-3">
-            <Button
-              text="Export CSV"
-              fa={{ icon: "fa-file-csv" }}
-              class="col-start-3 w-full"
-              disabled={isExporting()}
-              onClick={() => {
-                setIsExporting(true);
-                showLoaderBar();
-                void getResultsQueryOnce({ queryState, sorting })
-                  .then(
-                    async (results) =>
-                      results !== undefined &&
-                      (await downloadResultsCSV(results)),
-                  )
-                  .finally(() => {
-                    hideLoaderBar();
-                    setIsExporting(false);
-                  });
-              }}
-            />
-          </div>
-
-          <Advertisement id="ad-account-2" visible="sellout" />
-
-          <AsyncContent collections={{ resultsQuery }}>
-            {({ resultsQueryData }) => (
-              <>
-                <Table
-                  data={resultsQueryData().slice(0, limit())}
-                  onSortingChange={(val) => setSorting(val)}
-                  selectedRowId={selectedResultId}
-                  scrollToSelectedRow={scrollToSelectedResult}
-                />
-                <Button
-                  text="load more"
-                  disabled={
-                    resultsQuery.isLoading ||
-                    resultsQueryData().length <= limit()
+      <For each={[JSON.stringify(filters)]}>
+        {() => (
+          <Show
+            when={(resultsQuery() ?? []).length > 0}
+            fallback={
+              <div class="grid h-150 place-items-center">
+                <div>No data found. Check your filters.</div>
+              </div>
+            }
+          >
+            <>
+              <Charts
+                filters={filters}
+                queryState={queryState}
+                onHistoryChartClick={({ index, _id }) => {
+                  const newLimit = Math.ceil(index / 10) * 10;
+                  if (limit() < newLimit) {
+                    setLimit(newLimit);
                   }
-                  onClick={() => setLimit((limit) => limit + 10)}
-                  class="w-full text-center"
+                  setSelectedResultId(_id);
+                  requestScrollToSelectedResult();
+                }}
+              />
+              <TestStats queryState={queryState} />
+
+              <div class="grid grid-cols-3">
+                <Button
+                  text="Export CSV"
+                  fa={{ icon: "fa-file-csv" }}
+                  class="col-start-3 w-full"
+                  disabled={isExporting()}
+                  onClick={() => {
+                    setIsExporting(true);
+                    showLoaderBar();
+                    void getResultsQueryOnce({ queryState, sorting })
+                      .then(
+                        async (results) =>
+                          results !== undefined &&
+                          (await downloadResultsCSV(results)),
+                      )
+                      .finally(() => {
+                        hideLoaderBar();
+                        setIsExporting(false);
+                      });
+                  }}
                 />
-              </>
-            )}
-          </AsyncContent>
-        </>
-      </Show>
+              </div>
+
+              <Advertisement id="ad-account-2" visible="sellout" />
+
+              <AsyncContent collections={{ resultsQuery }}>
+                {({ resultsQueryData }) => (
+                  <>
+                    <Table
+                      data={resultsQueryData().slice(0, limit())}
+                      onSortingChange={(val) => setSorting(val)}
+                      selectedRowId={selectedResultId}
+                      scrollToSelectedRow={scrollToSelectedResult}
+                    />
+                    <Button
+                      text="load more"
+                      disabled={
+                        resultsQuery.isLoading ||
+                        resultsQueryData().length <= limit()
+                      }
+                      onClick={() => setLimit((limit) => limit + 10)}
+                      class="w-full text-center"
+                    />
+                  </>
+                )}
+              </AsyncContent>
+            </>
+          </Show>
+        )}
+      </For>
     </div>
   );
 }

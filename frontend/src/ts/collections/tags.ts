@@ -391,7 +391,7 @@ export function saveLocalTagPB<M extends Mode>(
   wpm: number,
   acc: number,
   raw: number,
-  consistency: number,
+  consistency: number | undefined,
 ): void {
   if (mode === "quote") return;
 
@@ -431,7 +431,7 @@ export function saveLocalTagPB<M extends Mode>(
           pb.acc = acc;
           pb.raw = raw;
           pb.timestamp = Date.now();
-          pb.consistency = consistency;
+          if (consistency !== undefined) pb.consistency = consistency;
           pb.lazyMode = lazyMode;
         }
       },
@@ -447,7 +447,7 @@ export function saveLocalTagPB<M extends Mode>(
         acc,
         raw,
         timestamp: Date.now(),
-        consistency,
+        consistency: consistency ?? 0,
       });
     }
   } catch {
@@ -469,7 +469,7 @@ export function saveLocalTagPB<M extends Mode>(
         acc,
         raw,
         timestamp: Date.now(),
-        consistency,
+        consistency: consistency ?? 0,
       },
     ] as unknown as PersonalBests[M][Mode2<M>];
   }
@@ -497,7 +497,7 @@ export function reconcileLocalTagPB<M extends Mode>(
     wpm: 0,
     acc: 0,
     rawWpm: 0,
-    consistency: 0,
+    consistency: undefined as number | undefined,
   };
 
   results.forEach((result) => {
@@ -531,7 +531,7 @@ export function reconcileLocalTagPB<M extends Mode>(
     pb.wpm,
     pb.acc,
     pb.rawWpm,
-    pb.consistency,
+    pb.consistency ?? 0,
   );
 }
 

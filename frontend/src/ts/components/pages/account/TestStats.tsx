@@ -142,16 +142,19 @@ export function TestStats(props: {
                     header={`highest consistency`}
                     value={stats.maxConsistency}
                     formatter={formatPercentage}
+                    showUnavailable
                   />
                   <Stat
                     header={`average consistency`}
                     value={stats.avgConsistency}
                     formatter={formatPercentage}
+                    showUnavailable
                   />
                   <Stat
                     header={`average consistency (last 10 tests)`}
                     value={last10.avgConsistency}
                     formatter={formatPercentage}
+                    showUnavailable
                   />
                 </div>
               </>
@@ -167,15 +170,25 @@ function Stat(options: {
   header: string;
   value: number | undefined;
   formatter?: (value: number) => string;
+  showUnavailable?: boolean;
 }): JSXElement {
   return (
     <div>
       <div class="text-sub">{options.header}</div>
 
       <div class="text-2xl leading-[1.1] md:text-3xl lg:text-5xl">
-        <Show when={options.value !== undefined}>
+        <Show
+          when={
+            typeof options.value === "number" && Number.isFinite(options.value)
+          }
+          fallback={
+            options.showUnavailable ? (
+              <span class="text-sub">unavailable</span>
+            ) : undefined
+          }
+        >
           {options.formatter !== undefined
-            ? options.formatter(options.value ?? -1)
+            ? options.formatter(options.value as number)
             : options.value}
         </Show>
       </div>

@@ -5,12 +5,15 @@ import { queryCollectionOptions } from "@tanstack/query-db-collection";
 import {
   avg,
   BTreeIndex,
+  caseWhen,
   count,
   createCollection,
   createOptimisticAction,
+  divide,
   eq,
   gte,
   inArray,
+  isUndefined,
   length,
   max,
   not,
@@ -76,8 +79,8 @@ export type ResultStats = {
   avgRaw: number;
   maxAcc: number;
   avgAcc: number;
-  maxConsistency: number;
-  avgConsistency: number;
+  maxConsistency: number | undefined;
+  avgConsistency: number | undefined;
   timeTyping: number;
   dayTimestamp?: number;
 };
@@ -117,21 +120,34 @@ export function useResultStatsLiveQuery(
       query = query.groupBy(({ r }) => r.dayTimestamp);
     }
 
-    return query.select(({ r }) => ({
-      dayTimestamp: isGroupByDay ? r.dayTimestamp : undefined,
-      words: sum(r.words),
-      completed: count(r._id),
-      restarted: sum(r.restartCount),
-      timeTyping: sum(r.timeTyping),
-      maxWpm: max(r.wpm),
-      avgWpm: avg(r.wpm),
-      maxRaw: max(r.rawWpm),
-      avgRaw: avg(r.rawWpm),
-      maxAcc: max(r.acc),
-      avgAcc: avg(r.acc),
-      maxConsistency: max(r.consistency),
-      avgConsistency: avg(r.consistency),
-    }));
+    return query.select(({ r }) => {
+      const consistencyCount = count(
+        caseWhen(isUndefined(r.consistency), null, r.consistency),
+      );
+      const consistencySum = sum(
+        caseWhen(isUndefined(r.consistency), 0, r.consistency),
+      );
+
+      return {
+        dayTimestamp: isGroupByDay ? r.dayTimestamp : undefined,
+        words: sum(r.words),
+        completed: count(r._id),
+        restarted: sum(r.restartCount),
+        timeTyping: sum(r.timeTyping),
+        maxWpm: max(r.wpm),
+        avgWpm: avg(r.wpm),
+        maxRaw: max(r.rawWpm),
+        avgRaw: avg(r.rawWpm),
+        maxAcc: max(r.acc),
+        avgAcc: avg(r.acc),
+        maxConsistency: max(r.consistency),
+        avgConsistency: caseWhen(
+          eq(consistencyCount, 0),
+          undefined,
+          divide(consistencySum, consistencyCount),
+        ),
+      };
+    });
   });
 }
 
@@ -212,8 +228,14 @@ function normalizeResult(
     result.tags = result.tags.filter((tagId) => knownTagIds.has(tagId));
   }
   result.isPb ??= false;
+  const consistency =
+    typeof result.consistency === "number" &&
+    Number.isFinite(result.consistency)
+      ? result.consistency
+      : undefined;
   return {
     ...result,
+    consistency,
     timeTyping: calcTimeTyping(result),
     words: Math.round((result.wpm / 60) * result.testDuration),
     dayTimestamp: resultDate.getTime(),

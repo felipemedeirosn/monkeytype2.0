@@ -817,11 +817,18 @@ describe("app shell routing", () => {
         "Failed to load the account page: server is down",
       );
 
+      const requestsBeforeRetry = app.blockingData.requests("results");
       retryButton(app).click();
-      await vi.waitFor(async () => {
-        await app.settle({ waitForRouter: false });
-        expect(app.loadingBar()?.text).toBe("Downloading results...");
-      });
+      await vi.waitFor(
+        async () => {
+          await app.settle({ waitForRouter: false });
+          expect(app.blockingData.requests("results")).toBeGreaterThan(
+            requestsBeforeRetry,
+          );
+          expect(app.loadingBar()?.text).toBe("Downloading results...");
+        },
+        { timeout: 5000 },
+      );
 
       app.blockingData.loadResults();
       await app.settle();
