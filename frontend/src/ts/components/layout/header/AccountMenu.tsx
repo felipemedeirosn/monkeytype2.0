@@ -16,6 +16,7 @@ export function AccountMenu(props: Props): JSXElement {
 
   return (
     <div
+      id="accountMenu"
       class="pointer-events-none absolute right-0 z-1000 w-auto text-xs opacity-0 transition-opacity duration-125"
       data-ui-element="accountMenu"
     >

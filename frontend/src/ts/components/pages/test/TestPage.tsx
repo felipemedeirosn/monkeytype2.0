@@ -176,7 +176,7 @@ export function TestPage(): JSXElement {
       <div
         id="typingTest"
         ref={(el) => (typingTestRef = el)}
-        class={cn("content-grid", {
+        class={cn("content-grid min-w-0", {
           content: getConfig.maxLineWidth === 0,
           "full-width-padding": getConfig.maxLineWidth !== 0,
           hidden: isTestInitFailed() || isTypingTestHidden(),
@@ -208,7 +208,7 @@ export function TestPage(): JSXElement {
         <div
           id="wordsWrapper"
           ref={(el) => (wordsWrapperRef = el)}
-          class={cn("content-grid full-width", wordsModeClasses(), {
+          class={cn("content-grid full-width min-w-0", wordsModeClasses(), {
             hidden: isWordsWrapperHidden(),
           })}
           translate="no"

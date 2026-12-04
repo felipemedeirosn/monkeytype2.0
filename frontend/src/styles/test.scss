@@ -45,11 +45,13 @@
 }
 
 .pageTest {
+  min-width: 0;
   position: relative;
 
   #typingTest {
     position: relative;
     width: 100%;
+    min-width: 0;
     margin: 0 auto;
   }
 }
@@ -521,6 +523,7 @@
 .pageTest {
   #wordsWrapper {
     position: relative;
+    min-width: 0;
     overflow: visible clip;
     &.tape {
       overflow: hidden;
