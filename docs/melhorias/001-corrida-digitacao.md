@@ -24,7 +24,7 @@ Oferecer um minigame de corrida selecionável na página de treino. O teste deve
 
 ## Alterações realizadas
 
-- Seletor de minigames nas versões desktop e móvel da página de treino; por enquanto, a corrida é a única opção.
+- A primeira versão incluía um seletor de minigames. Hoje a corrida abre pela paleta de comandos da página de treino.
 - A corrida usa o modo de teste `words` com 200 palavras. A pista acompanha o índice de palavras concluídas; o animal usa o WPM líquido calculado pelo próprio Monkeytype (cinco caracteres corretos por palavra padrão).
 - Ao sair pelo controle **normal test** ou deixar a página, o modo e a contagem de palavras anteriores são restaurados. Alterar o modo ou a contagem pelos controles normais também encerra o minigame.
 - O resultado mostra o animal final e distingue chegada de encerramento antecipado. O resultado continua sendo um teste `words 200`, sem novo formato de dados ou placar multijogador.
@@ -32,16 +32,16 @@ Oferecer um minigame de corrida selecionável na página de treino. O teste deve
 
 ## Como experimentar
 
-1. Na página de treino, clique em **minigames → play**.
+Siga o [setup do README](../../README.md#instalar-e-rodar-localmente) para iniciar o frontend.
+
+1. Na página de treino, abra a paleta com **Ctrl+Shift+P** (**⌘+Shift+P** no macOS) e escolha **Start Animal race**.
 2. Confira o caracol e o marcador **0/200 words**. Clique nas palavras e digite normalmente.
 3. Observe o avanço da pista e a troca de animal nos limiares acima. Complete 200 palavras para ver o resultado.
 4. Clique em **normal test** para voltar às configurações anteriores.
 
-Para iniciar o frontend localmente, copie `frontend/src/ts/constants/firebase-config-example.ts` para `firebase-config.ts` no mesmo diretório; os campos podem ficar vazios para uso sem conta. Dentro de `frontend`, execute `.\node_modules\.bin\vite.cmd dev` no PowerShell e abra `http://localhost:3000`. O backend é opcional para este minigame.
-
 ## Resultado
 
-Antes: nenhum minigame selecionável. Depois: seletor e corrida de 200 palavras com cinco animais e resultado final. A captura enviada pelo usuário confirma que o seletor aparece no navegador. A corrida em andamento e a chegada ainda não foram observadas no navegador desta sessão, pois não há navegador conectado ao agente.
+A corrida de 200 palavras tem cinco animais e resultado final. A captura original confirma a exibição do seletor da primeira versão. A corrida completa no navegador segue sem verificação registrada nesta ficha.
 
 ## Verificação
 

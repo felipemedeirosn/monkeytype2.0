@@ -2,18 +2,7 @@
 
 Abra **Typing Survival** no cabeçalho ou acesse `/survival`. Para a corrida de animais, abra a paleta de comandos do teste de digitação e procure **Start Animal race**.
 
-## Executar no Windows
-
-Requer Node.js 24 e as dependências do repositório já instaladas. Primeiro, tente abrir [http://localhost:3000/survival](http://localhost:3000/survival). Se a página carregar, o frontend já está rodando; não inicie outra instância. Se aparecer erro de conexão, abra o PowerShell e execute:
-
-```powershell
-cd C:\Desktop\monkeytype_dois\monkeytype\frontend
-corepack.cmd pnpm dev
-```
-
-Mantenha o terminal aberto. Aguarde a linha `Local: http://localhost:3000/` e abra novamente o link. O servidor também pode abrir o navegador automaticamente. Para parar, pressione `Ctrl+C` nesse terminal. Se iniciar em outra porta porque 3000 já está ocupada, confira se a instância original em 3000 já atende ao jogo antes de usar a nova. Esse comando inicia apenas o frontend de desenvolvimento; não é um deploy.
-
-Se faltar `node_modules`, instale as dependências seguindo o setup do repositório antes de rodar o comando. O build de produção exige `RECAPTCHA_SITE_KEY`; essa chave não é necessária para jogar localmente com `pnpm dev`.
+Siga o [setup do README](../README.md#instalar-e-rodar-localmente) e abra [localhost:3000/survival](http://localhost:3000/survival).
 
 ## Jogar
 
@@ -77,9 +66,9 @@ pnpm vitest run __tests__/survival/SurvivalPage.page-spec.tsx
 pnpm vitest run __tests__/components/pages/test/TestPage.page-spec.tsx
 pnpm oxlint --type-aware --type-check --format agent src/ts/survival src/ts/components/pages/survival src/ts/components/pages/test/minigames/Minigames.tsx __tests__/survival scripts/survival-balance.ts src/ts/router/routes.ts src/ts/components/layout/header/Nav.tsx
 pnpm exec tsx scripts/survival-balance.ts
-pnpm run build
-pnpm exec vite build --mode development
 ```
+
+Os comandos de build estão no [README](../README.md#build).
 
 Formatação na raiz: `npx oxfmt frontend/src/ts/survival frontend/src/ts/components/pages/survival frontend/__tests__/survival frontend/scripts/survival-balance.ts`.
 
